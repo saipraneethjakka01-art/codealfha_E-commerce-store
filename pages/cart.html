@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart — NEXUS Gaming</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 28px;
+      padding: 40px 0 80px;
+      align-items: start;
+    }
+    .cart-item {
+      display: flex;
+      gap: 18px;
+      padding: 22px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+    .cart-item:hover { border-color: rgba(0,245,255,0.2); }
+    .cart-item-img {
+      width: 88px; height: 88px;
+      border-radius: var(--radius2);
+      overflow: hidden;
+      background: var(--bg3);
+      flex-shrink: 0;
+    }
+    .cart-item-img img { width:100%; height:100%; object-fit:cover; filter:saturate(0.8); }
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      width: fit-content;
+    }
+    .qty-btn {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700;
+      color: var(--text2);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .qty-btn:hover { background: rgba(0,245,255,0.06); color: var(--cyan); }
+    .qty-val { min-width: 40px; text-align: center; font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--text); padding: 0 4px; }
+
+    .summary-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 26px;
+      position: sticky;
+      top: calc(var(--nav-h) + 60px);
+    }
+    .summary-card::before { content:''; display:block; height:3px; background:linear-gradient(90deg,var(--cyan),var(--purple),var(--red)); margin:-26px -26px 24px; border-radius:var(--radius2) var(--radius2) 0 0; }
+    .summary-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; font-family:var(--font-ui); font-size:0.9rem; color:var(--text2); }
+    .summary-row.total { font-family:var(--font-display); font-size:1.2rem; font-weight:700; color:var(--text); border-top:1px solid var(--border); margin-top:8px; padding-top:16px; }
+    .summary-row.free-ship { color:var(--green); font-weight:700; }
+
+    .promo-row { display:flex; gap:8px; margin:16px 0; }
+    .promo-input {
+      flex:1; padding:10px 14px;
+      background:var(--bg3); border:1px solid var(--border);
+      border-radius:var(--radius); color:var(--text);
+      font-family:var(--font-ui); font-size:0.875rem; outline:none;
+    }
+    .promo-input:focus { border-color:var(--cyan); }
+
+    @media(max-width:900px){ .cart-layout { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<div class="announce-bar">🎮 Free Delivery above <strong>₹10,000</strong> &nbsp;·&nbsp; Code: <span>NEXUS15</span></div>
+
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="../index.html" class="nav-logo">NEXUS<span>GG</span></a>
+    <div class="nav-links">
+      <a href="../index.html"              class="nav-link">Home</a>
+      <a href="products.html"             class="nav-link">Shop</a>
+      <a href="products.html?cat=laptops" class="nav-link">Laptops</a>
+      <a href="products.html?cat=monitors"class="nav-link">Monitors</a>
+      <a href="products.html?cat=peripherals" class="nav-link">Peripherals</a>
+    </div>
+    <div class="nav-search"><span class="nav-search-icon">⌕</span><input id="navSearch" type="search" placeholder="Search…"></div>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" onclick="location.href='wishlist.html'">♡</button>
+      <button class="nav-icon-btn" onclick="location.href='cart.html'" style="position:relative">🛒<span class="cart-count" style="display:none">0</span></button>
+      <a href="login.html" class="btn-nav-cta">Sign In</a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:calc(var(--nav-h)+44px)">
+  <div class="container">
+    <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;padding:32px 0 24px">
+      Shopping Cart <span id="cartTitle" style="font-size:1rem;color:var(--text2);font-family:var(--font-ui);font-weight:400"></span>
+    </h1>
+
+    <!-- Empty state -->
+    <div id="emptyCart" style="text-align:center;padding:80px 0;display:none">
+      <div style="font-size:72px;margin-bottom:16px">🛒</div>
+      <h2 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:8px">Your Cart is Empty</h2>
+      <p style="color:var(--text2);margin-bottom:28px">Level up your setup — add some gear!</p>
+      <a href="products.html" class="btn btn-primary btn-lg">Browse Products →</a>
+    </div>
+
+    <!-- Cart layout -->
+    <div id="cartLayout" class="cart-layout">
+      <!-- Items -->
+      <div>
+        <div id="cartItems"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:10px">
+          <button onclick="clearCart()" style="font-family:var(--font-ui);font-size:0.8rem;color:var(--red);background:none;border:none;cursor:pointer;letter-spacing:0.05em">🗑 Clear Cart</button>
+          <a href="products.html" class="btn btn-ghost btn-sm">← Continue Shopping</a>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-card">
+        <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:8px">Order Summary</h3>
+        <div class="summary-row"><span>Subtotal</span><span id="sumSubtotal">₹0</span></div>
+        <div class="summary-row" id="shippingRow"><span>Shipping</span><span id="sumShipping" class="free-ship">FREE</span></div>
+        <div class="summary-row"><span>GST (18%)</span><span id="sumTax">₹0</span></div>
+        <div class="summary-row total"><span>Total</span><span id="sumTotal">₹0</span></div>
+
+        <div class="promo-row">
+          <input class="promo-input" id="promoCode" placeholder="Enter promo code">
+          <button class="btn btn-outline btn-sm" onclick="applyPromo()">Apply</button>
+        </div>
+
+        <button class="btn btn-primary btn-full btn-lg" onclick="location.href='checkout.html'" style="margin-top:8px">
+          Proceed to Checkout →
+        </button>
+        <p style="text-align:center;font-size:0.75rem;color:var(--text3);margin-top:12px;font-family:var(--font-ui)">
+          🔒 256-bit SSL secured checkout
+        </p>
+
+        <div style="display:flex;justify-content:center;gap:12px;margin-top:16px;font-size:11px;color:var(--text3);font-family:var(--font-ui)">
+          <span>💳 Cards</span><span>📱 UPI</span><span>🏦 Net Banking</span><span>💵 COD</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+
+  function renderCart() {
+    const items = Cart.items;
+    const layout = document.getElementById('cartLayout');
+    const emptyEl = document.getElementById('emptyCart');
+
+    if (items.length === 0) {
+      layout.style.display = 'none';
+      emptyEl.style.display = 'block';
+      document.getElementById('cartTitle').textContent = '';
+      return;
+    }
+
+    layout.style.display = 'grid';
+    emptyEl.style.display = 'none';
+    document.getElementById('cartTitle').textContent = `(${Cart.count()} item${Cart.count()!==1?'s':''})`;
+
+    document.getElementById('cartItems').innerHTML = items.map(item => `
+      <div class="cart-item" id="ci-${item.id}">
+        <div class="cart-item-img">
+          <img src="${item.image}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=200&q=80'">
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-family:var(--font-ui);font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</div>
+          <div style="font-size:0.8rem;color:var(--text3);margin-bottom:12px;font-family:var(--font-ui)">${fmt(item.price)} each</div>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="updateQty('${item.id}', ${item.qty - 1})">−</button>
+              <span class="qty-val">${item.qty}</span>
+              <button class="qty-btn" onclick="updateQty('${item.id}', ${item.qty + 1})">+</button>
+            </div>
+            <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--text)">${fmt(item.price * item.qty)}</div>
+          </div>
+        </div>
+        <button onclick="removeItem('${item.id}')"
+          style="align-self:flex-start;padding:6px;color:var(--text3);background:none;border:none;cursor:pointer;font-size:18px;border-radius:var(--radius);transition:all 0.2s"
+          onmouseover="this.style.color='var(--red)';this.style.background='rgba(255,0,60,0.08)'"
+          onmouseout="this.style.color='var(--text3)';this.style.background='none'"
+          title="Remove">✕</button>
+      </div>
+    `).join('');
+
+    // Summary
+    const subtotal = Cart.total();
+    const shipping = subtotal >= 10000 ? 0 : 199;
+    const tax = Math.round(subtotal * 0.18 * 100) / 100;
+    const total = subtotal + shipping + tax;
+
+    document.getElementById('sumSubtotal').textContent = fmt(subtotal);
+    document.getElementById('sumShipping').textContent = shipping === 0 ? 'FREE' : fmt(shipping);
+    document.getElementById('sumShipping').className = shipping === 0 ? 'free-ship' : '';
+    document.getElementById('sumTax').textContent = fmt(tax);
+    document.getElementById('sumTotal').textContent = fmt(total);
+  }
+
+  function updateQty(id, qty) {
+    if (qty < 1) return removeItem(id);
+    const item = Cart.items.find(i => i.id === id);
+    if (item) { item.qty = qty; Cart.save(); renderCart(); }
+  }
+
+  function removeItem(id) {
+    Cart.remove(id);
+    renderCart();
+    Toast.show('Item removed from cart', 'info');
+  }
+
+  function clearCart() {
+    if (!confirm('Clear all items from cart?')) return;
+    Cart.items = [];
+    Cart.save();
+    renderCart();
+  }
+
+  function applyPromo() {
+    const code = document.getElementById('promoCode').value.trim().toUpperCase();
+    if (code === 'NEXUS15') Toast.show('15% discount applied! 🎉', 'success');
+    else Toast.show('Invalid promo code', 'error');
+  }
+
+  renderCart();
+</script>
+</body>
+</html>

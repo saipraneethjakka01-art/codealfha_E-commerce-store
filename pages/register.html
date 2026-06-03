@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — NEXUS Gaming</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .auth-wrap { min-height:100vh; display:grid; grid-template-columns:1fr 1fr; }
+    .auth-visual { position:relative; overflow:hidden; background:var(--bg2); display:flex; align-items:center; justify-content:center; }
+    .auth-visual img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.15; filter:saturate(0.3); }
+    .auth-panel { display:flex; align-items:center; justify-content:center; padding:48px; background:var(--bg); overflow-y:auto; }
+    .auth-form-box { width:100%; max-width:420px; }
+    .auth-title { font-family:var(--font-display); font-size:1.8rem; font-weight:800; margin-bottom:8px; }
+    .auth-subtitle { font-family:var(--font-ui); font-size:0.9rem; color:var(--text2); margin-bottom:32px; }
+    .form-group { margin-bottom:16px; }
+    .form-label { display:block; font-family:var(--font-ui); font-size:0.7rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text2); margin-bottom:8px; }
+    .form-input { width:100%; padding:12px 16px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius); color:var(--text); font-size:0.9rem; font-family:var(--font-ui); outline:none; transition:all 0.25s; }
+    .form-input:focus { border-color:var(--cyan); box-shadow:0 0 0 2px rgba(0,245,255,0.1); }
+    .form-input::placeholder { color:var(--text3); }
+    .pwd-strength { height:4px; border-radius:2px; background:var(--border); overflow:hidden; margin-top:6px; }
+    .pwd-bar { height:100%; width:0; border-radius:2px; transition:all 0.3s; }
+    @media(max-width:768px){ .auth-wrap{grid-template-columns:1fr;} .auth-visual{display:none;} }
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-visual">
+    <img src="https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=1200&q=80" alt="">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,245,255,0.12),transparent 60%)"></div>
+    <div style="position:relative;z-index:1;text-align:center;padding:40px">
+      <div style="font-size:60px;margin-bottom:20px">🎮</div>
+      <a href="../index.html" style="font-family:var(--font-display);font-size:2rem;font-weight:900;letter-spacing:0.1em;color:var(--text)">
+        NEXUS<span style="color:var(--cyan);text-shadow:0 0 20px var(--cyan)">GG</span>
+      </a>
+      <p style="color:var(--text2);font-size:0.95rem;margin-top:16px;max-width:280px;font-family:var(--font-ui);line-height:1.7">
+        Join 50,000+ gamers. Get exclusive deals, early access & free delivery.
+      </p>
+    </div>
+  </div>
+
+  <div class="auth-panel">
+    <div class="auth-form-box">
+      <a href="../index.html" style="display:inline-block;font-family:var(--font-display);font-size:1.3rem;font-weight:900;letter-spacing:0.1em;margin-bottom:28px">
+        NEXUS<span style="color:var(--cyan)">GG</span>
+      </a>
+      <div class="auth-title">Create Account</div>
+      <p class="auth-subtitle">Join the NEXUS community today</p>
+
+      <form id="regForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="rName" placeholder="Your name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="rEmail" placeholder="gamer@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone (optional)</label>
+          <input type="tel" class="form-input" id="rPhone" placeholder="10-digit number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="rPass" placeholder="Min. 6 characters" required minlength="6" oninput="checkStrength(this.value)">
+          <div class="pwd-strength"><div class="pwd-bar" id="pwdBar"></div></div>
+          <div id="pwdLabel" style="font-family:var(--font-ui);font-size:0.7rem;color:var(--text3);margin-top:4px"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" class="form-input" id="rConf" placeholder="Repeat password" required>
+        </div>
+        <div style="margin-bottom:18px">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-family:var(--font-ui);font-size:0.8rem;color:var(--text2)">
+            <input type="checkbox" id="terms" style="margin-top:3px;accent-color:var(--cyan)" required>
+            I agree to the <a href="#" style="color:var(--cyan)">Terms of Service</a> and <a href="#" style="color:var(--cyan)">Privacy Policy</a>
+          </label>
+        </div>
+        <div id="regErr" style="display:none;padding:10px 14px;background:rgba(255,0,60,0.08);border:1px solid rgba(255,0,60,0.2);border-radius:var(--radius);font-family:var(--font-ui);font-size:0.8rem;color:var(--red);margin-bottom:14px"></div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="regBtn">Create Account ⚡</button>
+      </form>
+
+      <div style="text-align:center;margin-top:20px;font-family:var(--font-ui);font-size:0.875rem;color:var(--text2)">
+        Already have an account? <a href="login.html" style="color:var(--cyan);font-weight:700">Sign In →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  function checkStrength(pwd) {
+    let s = 0;
+    if (pwd.length >= 6) s++;
+    if (pwd.length >= 10) s++;
+    if (/[A-Z]/.test(pwd)) s++;
+    if (/[0-9]/.test(pwd)) s++;
+    if (/[^A-Za-z0-9]/.test(pwd)) s++;
+    const bar = document.getElementById('pwdBar');
+    const lbl = document.getElementById('pwdLabel');
+    const cols = ['','#ef4444','#f97316','#eab308','#22c55e','#00f5ff'];
+    const lbls = ['','Weak','Fair','Good','Strong','Very Strong'];
+    bar.style.width = `${s * 20}%`;
+    bar.style.background = cols[s] || cols[0];
+    lbl.textContent = pwd ? lbls[s] || '' : '';
+    lbl.style.color = cols[s] || 'var(--text3)';
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const err = document.getElementById('regErr');
+    err.style.display = 'none';
+
+    if (document.getElementById('rPass').value !== document.getElementById('rConf').value) {
+      err.textContent = 'Passwords do not match'; err.style.display='block'; return;
+    }
+
+    const btn = document.getElementById('regBtn');
+    btn.disabled=true; btn.textContent='Creating account…';
+
+    setTimeout(() => {
+      const user = { name:document.getElementById('rName').value, email:document.getElementById('rEmail').value, role:'user' };
+      localStorage.setItem('nexus_user', JSON.stringify(user));
+      Toast.show('Account created! Welcome to NEXUS! 🎮', 'success');
+      setTimeout(() => window.location.href='../index.html', 1200);
+    }, 800);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product — NEXUS Gaming</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      padding: 48px 0 80px;
+      align-items: start;
+    }
+    /* Gallery */
+    .gallery-main {
+      aspect-ratio: 1;
+      border-radius: var(--radius2);
+      overflow: hidden;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .gallery-main::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 30%, rgba(0,245,255,0.06), transparent 60%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .gallery-main img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: saturate(0.8) brightness(0.85);
+      transition: all 0.5s var(--ease);
+    }
+    .gallery-main:hover img { filter: saturate(1) brightness(0.95); }
+    .gallery-thumbs { display: flex; gap: 10px; }
+    .thumb {
+      width: 72px; height: 72px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .thumb:hover, .thumb.active { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,245,255,0.3); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.6); }
+    .thumb.active img, .thumb:hover img { filter: saturate(1); }
+
+    /* Info */
+    .product-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .stock-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .stock-indicator::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .in-stock { color: var(--green); }
+    .low-stock { color: var(--orange); }
+    .out-stock { color: var(--red); }
+
+    .qty-selector {
+      display: flex;
+      align-items: center;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      width: fit-content;
+    }
+    .qty-selector button {
+      width: 44px; height: 44px;
+      font-size: 20px; font-weight: 700;
+      color: var(--text2);
+      background: none; border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .qty-selector button:hover { background: rgba(0,245,255,0.06); color: var(--cyan); }
+    .qty-selector span { min-width: 48px; text-align: center; font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--text); }
+
+    /* Tabs */
+    .tab-nav { display: flex; border-bottom: 1px solid var(--border); margin-top: 48px; }
+    .tab-btn {
+      padding: 12px 24px;
+      font-family: var(--font-ui);
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text2);
+      background: none; border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: -1px;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+    .tab-panel { display: none; padding: 28px 0; }
+    .tab-panel.active { display: block; }
+
+    /* Reviews */
+    .review-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    .review-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    /* Specs table */
+    .spec-table { width: 100%; border-collapse: collapse; }
+    .spec-table tr td {
+      padding: 10px 0;
+      font-size: 0.875rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .spec-table tr:last-child td { border-bottom: none; }
+    .spec-table td:first-child { color: var(--text2); width: 40%; font-family: var(--font-ui); }
+    .spec-table td:last-child { color: var(--text); font-weight: 600; font-family: var(--font-ui); }
+
+    @media(max-width:900px) { .detail-layout { grid-template-columns: 1fr; gap: 32px; } }
+  </style>
+</head>
+<body>
+
+<div class="announce-bar">🎮 Free Delivery above <strong>₹10,000</strong> &nbsp;·&nbsp; Code: <span>NEXUS15</span></div>
+
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="../index.html" class="nav-logo">NEXUS<span>GG</span></a>
+    <div class="nav-links">
+      <a href="../index.html"                  class="nav-link">Home</a>
+      <a href="products.html"                  class="nav-link">Shop</a>
+      <a href="products.html?cat=laptops"      class="nav-link">Laptops</a>
+      <a href="products.html?cat=monitors"     class="nav-link">Monitors</a>
+      <a href="products.html?cat=peripherals"  class="nav-link">Peripherals</a>
+      <a href="products.html?cat=deals"        class="nav-link">🔥 Deals</a>
+    </div>
+    <div class="nav-search">
+      <span class="nav-search-icon">⌕</span>
+      <input id="navSearch" type="search" placeholder="Search gaming gear…">
+    </div>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" onclick="location.href='wishlist.html'">♡</button>
+      <button class="nav-icon-btn" onclick="location.href='cart.html'" style="position:relative">
+        🛒<span class="cart-count" style="display:none">0</span>
+      </button>
+      <a href="login.html" class="btn-nav-cta">Sign In</a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:calc(var(--nav-h)+44px)">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <div style="display:flex;align-items:center;gap:8px;padding:24px 0 0;font-family:var(--font-ui);font-size:0.8rem;color:var(--text3)">
+      <a href="../index.html" style="color:var(--text3);transition:color 0.2s" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text3)'">Home</a>
+      <span>›</span>
+      <a href="products.html" style="color:var(--text3);transition:color 0.2s" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text3)'">Products</a>
+      <span>›</span>
+      <span id="breadCat" style="color:var(--text2)">Loading…</span>
+    </div>
+
+    <!-- Loading -->
+    <div id="loadingState" style="text-align:center;padding:80px 0">
+      <div class="spinner" style="width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--cyan);border-radius:50%;animation:spin-slow 0.8s linear infinite;margin:0 auto"></div>
+    </div>
+
+    <!-- Detail -->
+    <div id="detailContent" style="display:none">
+      <div class="detail-layout">
+        <!-- Gallery -->
+        <div>
+          <div class="gallery-main">
+            <img id="mainImg" src="" alt="">
+          </div>
+          <div class="gallery-thumbs" id="thumbs"></div>
+        </div>
+
+        <!-- Info -->
+        <div>
+          <div class="product-meta">
+            <span id="pCategoryBadge" style="font-family:var(--font-ui);font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--cyan)"></span>
+            <span id="pBadge"></span>
+          </div>
+
+          <h1 id="pName" style="font-family:var(--font-display);font-size:clamp(1.4rem,2.5vw,1.9rem);font-weight:800;line-height:1.2;margin-bottom:14px"></h1>
+
+          <!-- Rating row -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap">
+            <span id="pStars" style="color:#f59e0b;font-size:16px"></span>
+            <span id="pRating" style="font-family:var(--font-ui);font-size:0.875rem;color:var(--text2)"></span>
+            <span style="color:var(--border)">|</span>
+            <span id="pBrand" style="font-family:var(--font-ui);font-size:0.875rem;color:var(--text2)"></span>
+          </div>
+
+          <!-- Price -->
+          <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:18px;flex-wrap:wrap">
+            <span id="pPriceNow" style="font-family:var(--font-display);font-size:2.2rem;font-weight:800"></span>
+            <span id="pPriceWas" style="font-size:1rem;color:var(--text3);text-decoration:line-through"></span>
+            <span id="pDiscount" style="font-family:var(--font-ui);font-size:0.8rem;font-weight:700;color:var(--green);background:rgba(0,255,136,0.1);padding:3px 9px;border-radius:var(--radius);border:1px solid rgba(0,255,136,0.2)"></span>
+          </div>
+
+          <!-- Stock -->
+          <div style="margin-bottom:24px">
+            <span id="pStock" class="stock-indicator in-stock">In Stock</span>
+          </div>
+
+          <!-- Description -->
+          <p id="pDesc" style="font-size:0.9rem;color:var(--text2);line-height:1.75;margin-bottom:28px;max-width:480px"></p>
+
+          <!-- Quantity -->
+          <div style="margin-bottom:24px">
+            <div style="font-family:var(--font-ui);font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);margin-bottom:10px">Quantity</div>
+            <div class="qty-selector">
+              <button onclick="changeQty(-1)">−</button>
+              <span id="qtyVal">1</span>
+              <button onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-lg" onclick="handleAddToCart()" id="addCartBtn">🛒 Add to Cart</button>
+            <button class="btn btn-red btn-lg" onclick="handleBuyNow()">⚡ Buy Now</button>
+            <button class="nav-icon-btn" onclick="handleWishlist()" id="wishBtn" style="width:52px;height:52px;border:1px solid var(--border);border-radius:var(--radius)">♡</button>
+          </div>
+
+          <!-- Trust badges -->
+          <div style="padding:18px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px;font-family:var(--font-ui);font-size:0.83rem;color:var(--text2)"><span>🚚</span> Free delivery on orders above ₹10,000</div>
+            <div style="display:flex;align-items:center;gap:10px;font-family:var(--font-ui);font-size:0.83rem;color:var(--text2)"><span>🛡️</span> Official manufacturer warranty included</div>
+            <div style="display:flex;align-items:center;gap:10px;font-family:var(--font-ui);font-size:0.83rem;color:var(--text2)"><span>↩️</span> 30-day hassle-free returns</div>
+            <div style="display:flex;align-items:center;gap:10px;font-family:var(--font-ui);font-size:0.83rem;color:var(--text2)"><span>✅</span> 100% authentic product guaranteed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('description',this)">Description</button>
+        <button class="tab-btn" onclick="showTab('specs',this)">Specifications</button>
+        <button class="tab-btn" onclick="showTab('reviews',this)">Reviews <span id="reviewCountBadge" style="background:var(--bg3);padding:2px 7px;border-radius:100px;font-size:11px;margin-left:6px">0</span></button>
+        <button class="tab-btn" onclick="showTab('related',this)">Related Products</button>
+      </div>
+
+      <div id="tab-description" class="tab-panel active">
+        <div style="max-width:700px">
+          <p id="pDescFull" style="font-size:0.9rem;color:var(--text2);line-height:1.8"></p>
+        </div>
+      </div>
+      <div id="tab-specs" class="tab-panel">
+        <table class="spec-table" id="specsTable"><tbody></tbody></table>
+      </div>
+      <div id="tab-reviews" class="tab-panel">
+        <div id="reviewsList"></div>
+        <div id="writeReview" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:28px;margin-top:20px">
+          <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:18px">Write a Review</h3>
+          <div style="margin-bottom:14px">
+            <div style="font-family:var(--font-ui);font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);margin-bottom:8px">Rating</div>
+            <div id="starPicker" style="display:flex;gap:4px">
+              <button class="star-btn" data-v="1" onclick="pickStar(1)" style="font-size:28px;color:var(--border);background:none;border:none;cursor:pointer;transition:color 0.2s;line-height:1">★</button>
+              <button class="star-btn" data-v="2" onclick="pickStar(2)" style="font-size:28px;color:var(--border);background:none;border:none;cursor:pointer;transition:color 0.2s;line-height:1">★</button>
+              <button class="star-btn" data-v="3" onclick="pickStar(3)" style="font-size:28px;color:var(--border);background:none;border:none;cursor:pointer;transition:color 0.2s;line-height:1">★</button>
+              <button class="star-btn" data-v="4" onclick="pickStar(4)" style="font-size:28px;color:var(--border);background:none;border:none;cursor:pointer;transition:color 0.2s;line-height:1">★</button>
+              <button class="star-btn" data-v="5" onclick="pickStar(5)" style="font-size:28px;color:var(--border);background:none;border:none;cursor:pointer;transition:color 0.2s;line-height:1">★</button>
+            </div>
+          </div>
+          <textarea id="reviewText" style="width:100%;padding:12px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-ui);font-size:0.875rem;outline:none;resize:vertical;min-height:100px;margin-bottom:14px" placeholder="Share your experience with this product…"></textarea>
+          <button class="btn btn-primary" onclick="submitReview()" id="reviewBtn">Submit Review</button>
+        </div>
+      </div>
+      <div id="tab-related" class="tab-panel">
+        <div class="products-grid" id="relatedGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer" style="margin-top:80px">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">NEXUS<span>GG</span></div>
+        <p class="footer-desc">India's premier gaming gear destination. Trusted by 50,000+ gamers.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn">💬</a><a href="#" class="social-btn">▶</a>
+          <a href="#" class="social-btn">𝕏</a><a href="#" class="social-btn">📸</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Shop</div>
+        <ul class="footer-links">
+          <li><a href="products.html?cat=laptops">Gaming Laptops</a></li>
+          <li><a href="products.html?cat=desktops">Gaming PCs</a></li>
+          <li><a href="products.html?cat=monitors">Monitors</a></li>
+          <li><a href="products.html?cat=peripherals">Peripherals</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Help</div>
+        <ul class="footer-links">
+          <li><a href="#">Shipping Policy</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Warranty</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 NEXUS Gaming™. All rights reserved.</span>
+      <span>Made with ⚡ in India</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script>
+  const PRODUCT_SPECS = {
+    p1:  [['Processor','Intel Core i9-14900HX'],['GPU','NVIDIA RTX 4080 16GB'],['Display','16" QHD+ 240Hz IPS'],['RAM','32GB DDR5 5600MHz'],['Storage','2TB PCIe Gen4 NVMe SSD'],['Battery','90Wh, up to 6h'],['OS','Windows 11 Home'],['Weight','2.5 kg']],
+    p2:  [['Processor','Intel Core i9-14900HX'],['GPU','NVIDIA RTX 4090 16GB'],['Display','18" QHD+ 165Hz'],['RAM','64GB DDR5'],['Storage','4TB NVMe SSD'],['Keyboard','Cherry MX per-key RGB'],['Weight','3.7 kg'],['OS','Windows 11 Pro']],
+    p3:  [['CPU','Intel Core i9-14900K'],['GPU','NVIDIA RTX 4090 24GB'],['RAM','64GB DDR5 6400MHz'],['Storage','4TB NVMe + 8TB HDD'],['Cooling','360mm AIO Liquid'],['PSU','1000W Platinum'],['Case','Full Tower RGB'],['OS','Windows 11 Pro']],
+    p5:  [['Panel','27" OLED'],['Resolution','2560×1440 QHD'],['Refresh Rate','360Hz'],['Response Time','0.03ms GtG'],['HDR','HDR True Black 400'],['Ports','2× HDMI 2.1, 1× DP 1.4'],['Tilt/Swivel','Yes'],['Built-in USB Hub','Yes']],
+    p8:  [['Switch','Razer Yellow Optical'],['Actuation','1.2mm, 35g force'],['Backlighting','Per-key RGB'],['Layout','Full-size + Numpad'],['Connection','USB-A Wired'],['Media Keys','Yes'],['Wrist Rest','Included'],['Anti-ghosting','Full']],
+    p9:  [['Sensor','HERO 2 25600 DPI'],['Buttons','5 programmable'],['Weight','61g'],['Connection','Lightspeed Wireless'],['Battery','70+ hours'],['Polling Rate','1000Hz'],['Feet','PTFE pads'],['Dimensions','125×63×40mm']],
+  };
+
+  const PRODUCT_REVIEWS = {
+    p1: [{name:'Arjun S.',rating:5,text:'Absolute beast of a laptop. Runs everything at max settings, 240Hz display is incredibly smooth. Worth every rupee!',date:'2025-03-12'},{name:'Riya K.',rating:5,text:'Replaced my desktop with this. Build quality is premium, keyboard feels amazing, cooling is excellent.',date:'2025-02-28'}],
+    p8: [{name:'Pranav N.',rating:5,text:'Best keyboard I\'ve ever owned. The optical switches are lightning fast. The RGB sync with my setup perfectly.',date:'2025-04-01'},{name:'Meera T.',rating:4,text:'Great keyboard, solid build. The wrist rest is a nice bonus. Would be 5 stars if it had wireless option.',date:'2025-03-20'}],
+  };
+
+  let qty = 1;
+  let selectedRating = 0;
+  let currentProduct = null;
+
+  const pid = new URLSearchParams(window.location.search).get('id');
+
+  function loadProduct() {
+    const p = PRODUCTS.find(x => x.id === pid);
+    if (!p) {
+      document.getElementById('loadingState').innerHTML = '<p style="color:var(--text2)">Product not found. <a href="products.html" style="color:var(--cyan)">Browse all products →</a></p>';
+      return;
+    }
+    currentProduct = p;
+    document.title = `${p.name} — NEXUS Gaming`;
+
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('detailContent').style.display = 'block';
+
+    document.getElementById('breadCat').textContent = p.category;
+    document.getElementById('pName').textContent = p.name;
+    document.getElementById('pCategoryBadge').textContent = p.category;
+    document.getElementById('pBrand').textContent = p.name.split(' ')[0];
+    document.getElementById('pDesc').textContent = p.name + ' — ' + (p.badge === 'HOT' ? 'Best-seller' : 'Top-rated') + ' gaming ' + p.category.toLowerCase() + '. Premium performance, stunning RGB lighting. Officially warranted by manufacturer.';
+    document.getElementById('pDescFull').textContent = p.name + ' delivers exceptional performance for serious gamers. Built with cutting-edge technology, this ' + p.category.toLowerCase() + ' is designed for competitive gaming, streaming, and content creation. Features premium build quality, advanced thermal management, and customisable RGB lighting. Backed by official manufacturer warranty and supported by our expert gaming team.';
+
+    const price = p.discountPrice || p.price;
+    document.getElementById('pPriceNow').textContent = '₹' + price.toLocaleString('en-IN');
+    if (p.discountPrice && p.discountPrice < p.price) {
+      document.getElementById('pPriceWas').textContent = '₹' + p.price.toLocaleString('en-IN');
+      const d = Math.round(((p.price - p.discountPrice) / p.price) * 100);
+      document.getElementById('pDiscount').textContent = d + '% OFF';
+    }
+
+    document.getElementById('pStars').textContent = '★'.repeat(Math.round(p.rating || 0)) + '☆'.repeat(5 - Math.round(p.rating || 0));
+    document.getElementById('pRating').textContent = (p.rating || 0).toFixed(1) + ' (' + (p.reviews || 0) + ' reviews)';
+    document.getElementById('reviewCountBadge').textContent = p.reviews || 0;
+
+    if (p.badge) {
+      document.getElementById('pBadge').innerHTML = `<span class="product-badge badge-${p.badge.toLowerCase()}">${p.badge}</span>`;
+    }
+
+    // Gallery
+    document.getElementById('mainImg').src = p.image;
+    document.getElementById('mainImg').alt = p.name;
+    const extraImgs = [p.image, p.image, p.image];
+    document.getElementById('thumbs').innerHTML = extraImgs.map((img, i) => `
+      <div class="thumb ${i===0?'active':''}" onclick="changeImg('${img}',this)">
+        <img src="${img}" alt="" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=120&q=80'">
+      </div>`).join('');
+
+    // Specs
+    const specs = PRODUCT_SPECS[pid] || [['Brand', p.name.split(' ')[0]], ['Category', p.category], ['Rating', (p.rating || 0).toFixed(1) + ' / 5.0']];
+    document.querySelector('#specsTable tbody').innerHTML = specs.map(([k,v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+
+    // Reviews
+    const reviews = PRODUCT_REVIEWS[pid] || [];
+    const rl = document.getElementById('reviewsList');
+    if (reviews.length === 0) {
+      rl.innerHTML = '<p style="color:var(--text2);font-family:var(--font-ui);font-size:0.875rem;padding:16px 0">No reviews yet. Be the first!</p>';
+    } else {
+      rl.innerHTML = reviews.map(r => `
+        <div class="review-card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <div class="review-avatar" style="background:linear-gradient(135deg,var(--cyan),var(--purple))">${r.name[0]}</div>
+            <div>
+              <div style="font-family:var(--font-ui);font-weight:700;font-size:0.9rem">${r.name}</div>
+              <div style="font-size:11px;color:var(--text3)">${new Date(r.date).toLocaleDateString('en-IN',{year:'numeric',month:'short',day:'numeric'})}</div>
+            </div>
+            <div style="margin-left:auto;color:#f59e0b;font-size:14px">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+          </div>
+          <p style="font-size:0.875rem;color:var(--text2);line-height:1.6;font-style:italic">"${r.text}"</p>
+        </div>`).join('');
+    }
+
+    // Related
+    const related = PRODUCTS.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4);
+    document.getElementById('relatedGrid').innerHTML = related.map(buildProductCard).join('');
+    initScrollReveal();
+
+    // Wishlist button
+    const inWish = Wishlist.has(p.id);
+    const wb = document.getElementById('wishBtn');
+    wb.textContent = inWish ? '♥' : '♡';
+    if (inWish) wb.style.color = 'var(--red)';
+  }
+
+  function changeImg(src, thumb) {
+    document.getElementById('mainImg').src = src;
+    document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+    thumb.classList.add('active');
+  }
+
+  function changeQty(d) {
+    qty = Math.max(1, qty + d);
+    document.getElementById('qtyVal').textContent = qty;
+  }
+
+  function handleAddToCart() {
+    if (!currentProduct) return;
+    Cart.add({ id: currentProduct.id, name: currentProduct.name, price: currentProduct.discountPrice || currentProduct.price, image: currentProduct.image });
+  }
+
+  function handleBuyNow() {
+    handleAddToCart();
+    setTimeout(() => window.location.href = 'checkout.html', 400);
+  }
+
+  function handleWishlist() {
+    if (!currentProduct) return;
+    const added = Wishlist.toggle(currentProduct.id, currentProduct.name);
+    const wb = document.getElementById('wishBtn');
+    wb.textContent = added ? '♥' : '♡';
+    wb.style.color = added ? 'var(--red)' : '';
+  }
+
+  // Tabs
+  function showTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Stars
+  let pickedStar = 0;
+  function pickStar(v) {
+    pickedStar = v;
+    document.querySelectorAll('.star-btn').forEach((b, i) => {
+      b.style.color = i < v ? '#f59e0b' : 'var(--border)';
+    });
+  }
+
+  // Submit review
+  function submitReview() {
+    if (!pickedStar) { Toast.show('Please select a rating', 'error'); return; }
+    const txt = document.getElementById('reviewText').value.trim();
+    if (!txt) { Toast.show('Please write your review', 'error'); return; }
+    Toast.show('Review submitted! Thank you 🎮', 'success');
+    document.getElementById('reviewText').value = '';
+    pickedStar = 0;
+    document.querySelectorAll('.star-btn').forEach(b => b.style.color = 'var(--border)');
+  }
+
+  if (!pid) {
+    window.location.href = 'products.html';
+  } else {
+    loadProduct();
+  }
+</script>
+</body>
+</html>

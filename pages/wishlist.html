@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist — NEXUS Gaming</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="announce-bar">🎮 Free Delivery above <strong>₹10,000</strong> &nbsp;·&nbsp; Code: <span>NEXUS15</span></div>
+
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="../index.html" class="nav-logo">NEXUS<span>GG</span></a>
+    <div class="nav-links">
+      <a href="../index.html"              class="nav-link">Home</a>
+      <a href="products.html"             class="nav-link">Shop</a>
+      <a href="products.html?cat=laptops" class="nav-link">Laptops</a>
+      <a href="products.html?cat=monitors"class="nav-link">Monitors</a>
+      <a href="products.html?cat=peripherals" class="nav-link">Peripherals</a>
+    </div>
+    <div class="nav-search"><span class="nav-search-icon">⌕</span><input id="navSearch" type="search" placeholder="Search…"></div>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" onclick="location.href='wishlist.html'" style="color:var(--cyan)">♥</button>
+      <button class="nav-icon-btn" onclick="location.href='cart.html'" style="position:relative">🛒<span class="cart-count" style="display:none">0</span></button>
+      <a href="login.html" class="btn-nav-cta">Sign In</a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:calc(var(--nav-h)+44px)">
+  <div class="container" style="padding-bottom:80px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:32px 0 24px;flex-wrap:wrap;gap:16px">
+      <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800">
+        Wishlist <span id="wishCount" style="font-size:1rem;color:var(--text2);font-family:var(--font-ui);font-weight:400"></span>
+      </h1>
+      <a href="products.html" class="btn btn-outline">Browse More →</a>
+    </div>
+
+    <div id="emptyWish" style="text-align:center;padding:80px 0;display:none">
+      <div style="font-size:72px;margin-bottom:16px">♡</div>
+      <h2 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:8px">Wishlist Empty</h2>
+      <p style="color:var(--text2);margin-bottom:28px">Save your favourite gear for later</p>
+      <a href="products.html" class="btn btn-primary btn-lg">Start Shopping →</a>
+    </div>
+
+    <div class="products-grid" id="wishGrid"></div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  function renderWishlist() {
+    const ids = Wishlist.items;
+    const items = PRODUCTS.filter(p => ids.includes(p.id));
+    const empty = document.getElementById('emptyWish');
+    const grid  = document.getElementById('wishGrid');
+    const count = document.getElementById('wishCount');
+
+    if (items.length === 0) { empty.style.display='block'; grid.innerHTML=''; count.textContent=''; return; }
+
+    empty.style.display = 'none';
+    count.textContent = `(${items.length} item${items.length!==1?'s':''})`;
+
+    grid.innerHTML = items.map(p => {
+      const price = p.discountPrice || p.price;
+      const disc = p.discountPrice ? Math.round(((p.price-p.discountPrice)/p.price)*100) : 0;
+      return `
+        <div class="product-card reveal">
+          <div class="product-card-img">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&q=80'">
+            ${p.badge ? `<span class="product-badge badge-${p.badge.toLowerCase()}">${p.badge}</span>` : ''}
+            <button class="product-wish-btn active" onclick="removeWish('${p.id}')" title="Remove">♥</button>
+          </div>
+          <div class="product-card-body">
+            <div class="product-category">${p.category}</div>
+            <div class="product-name">${p.name}</div>
+            <div class="product-rating">
+              <span class="stars">${'★'.repeat(Math.round(p.rating||0))}${'☆'.repeat(5-Math.round(p.rating||0))}</span>
+              <span style="font-size:11px;color:var(--text3)">(${p.reviews||0})</span>
+            </div>
+            <div class="product-price">
+              <span class="price-now">₹${price.toLocaleString('en-IN')}</span>
+              ${disc>0?`<span class="price-was">₹${p.price.toLocaleString('en-IN')}</span><span class="price-save">${disc}% OFF</span>`:''}
+            </div>
+          </div>
+          <div class="product-card-footer">
+            <button class="btn btn-primary btn-sm btn-full" onclick="addFromWish('${p.id}')">🛒 Add to Cart</button>
+          </div>
+        </div>`;
+    }).join('');
+    initScrollReveal();
+  }
+
+  function removeWish(id) {
+    const idx = Wishlist.items.indexOf(id);
+    if (idx > -1) { Wishlist.items.splice(idx,1); localStorage.setItem('nexus_wishlist', JSON.stringify(Wishlist.items)); }
+    Toast.show('Removed from wishlist','info');
+    renderWishlist();
+  }
+
+  function addFromWish(id) {
+    const p = PRODUCTS.find(x => x.id===id);
+    if (p) Cart.add({id:p.id,name:p.name,price:p.discountPrice||p.price,image:p.image});
+  }
+
+  renderWishlist();
+</script>
+</body>
+</html>

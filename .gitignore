@@ -1,0 +1,9 @@
+# Never push these
+backend/node_modules/
+backend/.env
+backend/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.log

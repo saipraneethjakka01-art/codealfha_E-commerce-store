@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users — NEXUS Admin</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-shell">
+  <header class="admin-topbar">
+    <div class="topbar-logo">NEXUS<span>GG</span></div>
+    <div class="topbar-badge">Admin Panel</div>
+    <div class="topbar-right">
+      <a href="../../index.html" class="topbar-btn">🏠</a>
+      <button class="topbar-btn" onclick="logout()">🚪</button>
+      <div class="topbar-user">
+        <div class="topbar-avatar" id="topbarAvatar">A</div>
+        <span id="topbarUserName">Admin</span>
+      </div>
+    </div>
+  </header>
+
+  <aside class="admin-sidebar">
+    <div class="sidebar-section">Overview</div>
+    <a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span>Dashboard</a>
+    <div class="sidebar-section">Catalog</div>
+    <a href="products.html"    class="sidebar-link"><span class="sidebar-icon">📦</span>All Products</a>
+    <a href="add-product.html" class="sidebar-link"><span class="sidebar-icon">➕</span>Add Product</a>
+    <div class="sidebar-section">Sales</div>
+    <a href="orders.html" class="sidebar-link"><span class="sidebar-icon">🛒</span>Orders</a>
+    <div class="sidebar-section">People</div>
+    <a href="users.html"  class="sidebar-link active"><span class="sidebar-icon">👥</span>Users</a>
+    <div class="sidebar-bottom">
+      <a href="../../index.html" class="sidebar-link"><span class="sidebar-icon">🏠</span>View Store</a>
+      <button onclick="logout()" class="sidebar-link" style="width:100%;color:var(--red)"><span class="sidebar-icon">🚪</span>Logout</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Users</div>
+        <div class="page-subtitle" id="userCountLabel">Loading…</div>
+      </div>
+    </div>
+
+    <!-- Search + Filter -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <span class="search-icon">⌕</span>
+        <input type="search" class="form-input" id="userSearch" placeholder="Search by name or email…" oninput="debounceSearch()">
+      </div>
+      <select class="form-input" id="roleFilter" style="width:140px" onchange="loadUsers(1)">
+        <option value="">All Roles</option>
+        <option value="user">Users Only</option>
+        <option value="admin">Admins Only</option>
+      </select>
+      <select class="form-input" id="statusFilter" style="width:150px" onchange="loadUsers(1)">
+        <option value="">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="suspended">Suspended</option>
+      </select>
+    </div>
+
+    <div class="admin-card">
+      <div class="table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Joined</th>
+              <th>Last Login</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Wishlist</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="9" style="text-align:center;padding:48px;color:var(--text3)">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="usersPagination"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Edit User Modal -->
+<div id="editUserModal" class="modal-overlay" style="display:none">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <div class="modal-title">✏️ Edit User</div>
+      <button class="modal-close" onclick="closeUserModal()">✕</button>
+    </div>
+    <!-- User info banner -->
+    <div id="userInfoBanner" style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg3);border-radius:8px;margin-bottom:20px">
+      <div id="editAvatar" style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:1rem;font-weight:700;color:#000;flex-shrink:0">U</div>
+      <div>
+        <div id="editName"  style="font-family:var(--font-ui);font-weight:700"></div>
+        <div id="editEmail" style="font-size:0.8rem;color:var(--text2)"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Role</label>
+      <select class="form-input" id="editRole">
+        <option value="user">👤 User</option>
+        <option value="admin">⚡ Admin</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Account Status</label>
+      <select class="form-input" id="editActive">
+        <option value="true">✅ Active</option>
+        <option value="false">🚫 Suspended</option>
+      </select>
+    </div>
+    <input type="hidden" id="editUserId">
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-ghost" onclick="closeUserModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUserEdit()" id="saveUserBtn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete User Modal -->
+<div id="deleteUserModal" class="modal-overlay" style="display:none">
+  <div class="modal" style="max-width:380px;text-align:center">
+    <div style="font-size:44px;margin-bottom:14px">⚠️</div>
+    <h3 class="modal-title" style="margin-bottom:8px">Delete User?</h3>
+    <p style="font-family:var(--font-ui);font-size:0.875rem;color:var(--text2);margin-bottom:24px" id="deleteUserMsg">This action cannot be undone.</p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button class="btn btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDeleteUser()" id="confirmDeleteBtn">Delete User</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminToasts"></div>
+<script src="admin.js"></script>
+<script>
+  if (!requireAdmin()) throw new Error('stop');
+
+  let currentPage = 1;
+  let searchTimer = null;
+  let deleteTargetId = null;
+
+  const currentAdminId = getUser()?._id;
+
+  function debounceSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadUsers(1), 400);
+  }
+
+  async function loadUsers(page = 1) {
+    currentPage = page;
+    document.getElementById('usersBody').innerHTML =
+      '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">Loading…</td></tr>';
+
+    try {
+      const params = { page, limit: 20 };
+      const search = document.getElementById('userSearch').value.trim();
+      if (search) params.search = search;
+
+      const data  = await AdminAPI.users(params);
+      let { users, total } = data;
+
+      // Client-side role/status filter
+      const roleFilter   = document.getElementById('roleFilter').value;
+      const statusFilter = document.getElementById('statusFilter').value;
+      if (roleFilter)   users = users.filter(u => u.role === roleFilter);
+      if (statusFilter === 'active')    users = users.filter(u => u.isActive !== false);
+      if (statusFilter === 'suspended') users = users.filter(u => u.isActive === false);
+
+      document.getElementById('userCountLabel').textContent =
+        `${total} user${total !== 1 ? 's' : ''} registered`;
+
+      if (!users.length) {
+        document.getElementById('usersBody').innerHTML =
+          '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">No users found</td></tr>';
+        document.getElementById('usersPagination').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('usersBody').innerHTML = users.map(u => {
+        const isMe = u._id === currentAdminId;
+        const avatarBg = u.role === 'admin'
+          ? 'linear-gradient(135deg,var(--red),var(--purple))'
+          : 'linear-gradient(135deg,var(--cyan),var(--purple))';
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:34px;height:34px;border-radius:50%;background:${avatarBg};display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:0.85rem;font-weight:700;color:#000;flex-shrink:0">
+                  ${u.name[0].toUpperCase()}
+                </div>
+                <div>
+                  <div style="font-weight:600">${u.name}${isMe?' <span style="font-size:0.68rem;color:var(--cyan)">(you)</span>':''}</div>
+                  <div style="font-size:0.72rem;color:var(--text3)">#${u._id.slice(-6)}</div>
+                </div>
+              </div>
+            </td>
+            <td style="color:var(--text2);font-size:0.85rem">${u.email}</td>
+            <td style="color:var(--text2);font-size:0.85rem">${u.phone || '—'}</td>
+            <td style="font-size:0.8rem;white-space:nowrap">${fmtDate(u.createdAt)}</td>
+            <td style="font-size:0.8rem;white-space:nowrap;color:var(--text3)">${u.lastLogin ? fmtDate(u.lastLogin) : 'Never'}</td>
+            <td><span class="badge badge-${u.role}">${u.role === 'admin' ? '⚡ Admin' : '👤 User'}</span></td>
+            <td><span class="badge badge-${u.isActive !== false ? 'active' : 'suspended'}">${u.isActive !== false ? 'Active' : 'Suspended'}</span></td>
+            <td style="text-align:center;color:var(--text2)">${u.wishlist?.length || 0}</td>
+            <td>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-ghost btn-sm" onclick="openEditUser('${u._id}','${u.name.replace(/'/g,"\\'")}','${u.email}','${u.role}',${u.isActive !== false})" title="Edit">✏️</button>
+                ${!isMe ? `<button class="btn btn-danger btn-sm" onclick="openDeleteUser('${u._id}','${u.name.replace(/'/g,"\\'")}' )" title="Delete">🗑</button>` : ''}
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      renderPagination('usersPagination', page, Math.ceil(total / 20), 'loadUsers');
+    } catch(err) {
+      Toast.error('Failed to load users: ' + err.message);
+      document.getElementById('usersBody').innerHTML =
+        `<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--red)">${err.message}</td></tr>`;
+    }
+  }
+
+  // ── Edit User ─────────────────────────────────────────────────
+  function openEditUser(id, name, email, role, isActive) {
+    document.getElementById('editUserId').value    = id;
+    document.getElementById('editAvatar').textContent = name[0].toUpperCase();
+    document.getElementById('editName').textContent   = name;
+    document.getElementById('editEmail').textContent  = email;
+    document.getElementById('editRole').value         = role;
+    document.getElementById('editActive').value       = String(isActive);
+    document.getElementById('editUserModal').style.display = 'flex';
+  }
+
+  async function saveUserEdit() {
+    const id  = document.getElementById('editUserId').value;
+    const btn = document.getElementById('saveUserBtn');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await AdminAPI.updateUser(id, {
+        role:     document.getElementById('editRole').value,
+        isActive: document.getElementById('editActive').value === 'true'
+      });
+      Toast.success('User updated successfully!');
+      closeUserModal();
+      loadUsers(currentPage);
+    } catch(err) { Toast.error(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Save Changes'; }
+  }
+
+  function closeUserModal() { document.getElementById('editUserModal').style.display = 'none'; }
+
+  // ── Delete User ───────────────────────────────────────────────
+  function openDeleteUser(id, name) {
+    deleteTargetId = id;
+    document.getElementById('deleteUserMsg').innerHTML =
+      `Permanently delete <strong>"${name}"</strong>? All their data will be removed. This cannot be undone.`;
+    document.getElementById('deleteUserModal').style.display = 'flex';
+  }
+
+  async function confirmDeleteUser() {
+    if (!deleteTargetId) return;
+    const btn = document.getElementById('confirmDeleteBtn');
+    btn.disabled = true; btn.textContent = 'Deleting…';
+    try {
+      await AdminAPI.deleteUser(deleteTargetId);
+      Toast.success('User deleted');
+      closeDeleteModal();
+      loadUsers(currentPage);
+    } catch(err) { Toast.error(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Delete User'; }
+  }
+
+  function closeDeleteModal() {
+    document.getElementById('deleteUserModal').style.display = 'none';
+    deleteTargetId = null;
+  }
+
+  // Close modals on overlay click
+  ['editUserModal','deleteUserModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+      if (e.target === e.currentTarget) document.getElementById(id).style.display = 'none';
+    });
+  });
+
+  function logout() {
+    localStorage.removeItem('nexus_admin_token');
+    localStorage.removeItem('nexus_admin_user');
+    window.location.href = 'login.html';
+  }
+
+  loadUsers();
+</script>
+</body>
+</html>

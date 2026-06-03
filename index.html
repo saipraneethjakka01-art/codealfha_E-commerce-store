@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NEXUS Gaming — Premium Gaming Gear. Laptops, PCs, Monitors, Peripherals. Free delivery on orders above ₹10,000.">
+  <title>NEXUS Gaming — Ultimate Gaming Gear Store</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     ANNOUNCEMENT BAR
+════════════════════════════════════════════════════ -->
+<div class="announce-bar">
+  🎮 Free Delivery on orders above <strong>₹10,000</strong>&nbsp;·&nbsp;Use code <span>NEXUS15</span> for 15% off&nbsp;·&nbsp;
+  <a href="pages/products.html" style="color:var(--cyan);font-weight:700">Shop Now →</a>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">NEXUS<span>GG</span></a>
+
+    <div class="nav-links">
+      <a href="index.html"                      class="nav-link">Home</a>
+      <a href="pages/products.html"             class="nav-link">Shop</a>
+      <a href="pages/products.html?cat=laptops" class="nav-link">Laptops</a>
+      <a href="pages/products.html?cat=monitors"class="nav-link">Monitors</a>
+      <a href="pages/products.html?cat=peripherals" class="nav-link">Peripherals</a>
+      <a href="pages/products.html?cat=deals"   class="nav-link">🔥 Deals</a>
+    </div>
+
+    <div class="nav-search">
+      <span class="nav-search-icon">⌕</span>
+      <input id="navSearch" type="search" placeholder="Search gaming gear…">
+    </div>
+
+    <div class="nav-actions">
+      <button class="nav-icon-btn" onclick="window.location.href='pages/wishlist.html'" title="Wishlist">♡</button>
+      <button class="nav-icon-btn" onclick="window.location.href='pages/cart.html'" title="Cart" style="position:relative">
+        🛒
+        <span class="cart-count" style="display:none">0</span>
+      </button>
+      <a href="pages/login.html" class="btn-nav-cta">Sign In</a>
+      <button class="hamburger" id="hamburger">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" class="hidden" style="
+  position:fixed;top:calc(var(--nav-h) + 44px);left:0;right:0;z-index:998;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:16px;display:flex;flex-direction:column;gap:4px;
+">
+  <a href="index.html"                      style="padding:12px 16px;font-family:var(--font-ui);font-weight:600;color:var(--text2);border-radius:4px;display:block">Home</a>
+  <a href="pages/products.html"             style="padding:12px 16px;font-family:var(--font-ui);font-weight:600;color:var(--text2);border-radius:4px;display:block">All Products</a>
+  <a href="pages/products.html?cat=laptops" style="padding:12px 16px;font-family:var(--font-ui);font-weight:600;color:var(--text2);border-radius:4px;display:block">Laptops</a>
+  <a href="pages/products.html?cat=monitors"style="padding:12px 16px;font-family:var(--font-ui);font-weight:600;color:var(--text2);border-radius:4px;display:block">Monitors</a>
+  <a href="pages/products.html?cat=peripherals" style="padding:12px 16px;font-family:var(--font-ui);font-weight:600;color:var(--text2);border-radius:4px;display:block">Peripherals</a>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-bg-img"></div>
+    <div class="hero-grid-overlay"></div>
+    <div class="hero-beam hero-beam-1"></div>
+    <div class="hero-beam hero-beam-2"></div>
+    <div class="hero-beam hero-beam-3"></div>
+  </div>
+
+  <div class="container" style="position:relative;z-index:2;width:100%">
+    <div class="hero-content">
+      <div class="hero-eyebrow">⚡ New Collection 2025</div>
+
+      <h1 class="hero-title">
+        Dominate<br>
+        With <em data-text="RGB Power">RGB Power</em><br>
+        Gear Up.
+      </h1>
+
+      <p class="hero-desc">
+        Premium gaming laptops, custom RGB PCs, pro-grade peripherals and ultra-fast monitors. 
+        Built for champions. Delivered to your door.
+      </p>
+
+      <div class="hero-actions">
+        <a href="pages/products.html" class="btn btn-primary btn-lg">
+          ⚡ Explore Collection
+        </a>
+        <a href="pages/products.html?featured=true" class="btn btn-outline btn-lg">
+          🔥 Hot Deals
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val">500<span class="unit">+</span></div>
+          <div class="hero-stat-label">Products</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">50K<span class="unit">+</span></div>
+          <div class="hero-stat-label">Gamers Served</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">4.9<span class="unit">★</span></div>
+          <div class="hero-stat-label">Avg Rating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <img class="hero-img-main"
+      src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1400&q=80"
+      alt="Gaming Setup">
+  </div>
+
+  <div class="scroll-indicator" style="z-index:2">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     SPLIT — GAMING LAPTOPS
+════════════════════════════════════════════════════ -->
+<section style="padding:80px 0 0">
+  <div class="container">
+    <div class="split-section">
+      <div class="split-image">
+        <img src="https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=900&q=80" alt="Gaming Laptop">
+        <div class="split-image-overlay"></div>
+        <div class="split-image-label">Performance Beasts</div>
+      </div>
+      <div class="split-body">
+        <div class="section-eyebrow">Gaming Laptops</div>
+        <h2 class="split-title">
+          Carry Your<br>
+          <em>Battlestation</em><br>
+          Anywhere
+        </h2>
+        <p class="split-desc">
+          From boardroom to battlefield — our gaming laptops pack desktop-class RTX 4090 power into razor-thin chassis. 240Hz displays, per-key RGB, and 2-hour battery on the go.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a href="pages/products.html?cat=laptops" class="btn btn-primary">Shop Laptops →</a>
+          <a href="pages/products.html"             class="btn btn-ghost">View All</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     SPLIT — PERIPHERALS (reversed)
+════════════════════════════════════════════════════ -->
+<section style="padding:2px 0 0">
+  <div class="container">
+    <div class="split-section reverse">
+      <div class="split-image">
+        <img src="https://images.unsplash.com/photo-1616588589463-adafd36bcd0a?w=900&q=80" alt="Gaming Peripherals RGB">
+        <div class="split-image-overlay" style="background:linear-gradient(135deg,rgba(180,0,255,0.15),transparent)"></div>
+        <div class="split-image-label" style="color:var(--purple);border-color:rgba(180,0,255,0.3);background:rgba(180,0,255,0.1)">Pro-Grade Peripherals</div>
+      </div>
+      <div class="split-body" style="background:var(--bg3)">
+        <div class="section-eyebrow" style="color:var(--purple)">
+          <span style="width:24px;height:2px;background:var(--purple);display:inline-block;box-shadow:0 0 8px var(--purple)"></span>
+          Keyboards · Mice · Headsets
+        </div>
+        <h2 class="split-title">
+          Your Perfect<br>
+          <em style="color:var(--purple);text-shadow:0 0 30px rgba(180,0,255,0.4)">RGB Arsenal</em>
+        </h2>
+        <p class="split-desc">
+          16.8 million colour mechanical keyboards, ultra-lightweight wireless mice, and surround-sound headsets. Configure your setup. Own the game.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a href="pages/products.html?cat=peripherals" class="btn btn-outline" style="color:var(--purple);border-color:var(--purple)">Shop Peripherals →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     MARQUEE STRIP
+════════════════════════════════════════════════════ -->
+<div class="marquee-section" style="margin-top:80px">
+  <div class="marquee-track">
+    <!-- duplicated for seamless loop -->
+    <div class="marquee-item"><span class="dot"></span>Free Delivery Above ₹10,000</div>
+    <div class="marquee-item"><span class="dot"></span>RTX 4090 In Stock</div>
+    <div class="marquee-item"><span class="dot"></span>3-Year Warranty Available</div>
+    <div class="marquee-item"><span class="dot"></span>0% EMI Available</div>
+    <div class="marquee-item"><span class="dot"></span>30-Day Returns</div>
+    <div class="marquee-item"><span class="dot"></span>Expert Setup Service</div>
+    <div class="marquee-item"><span class="dot"></span>RGB Everything</div>
+    <div class="marquee-item"><span class="dot"></span>Pro Esports Gear</div>
+    <div class="marquee-item"><span class="dot"></span>Free Delivery Above ₹10,000</div>
+    <div class="marquee-item"><span class="dot"></span>RTX 4090 In Stock</div>
+    <div class="marquee-item"><span class="dot"></span>3-Year Warranty Available</div>
+    <div class="marquee-item"><span class="dot"></span>0% EMI Available</div>
+    <div class="marquee-item"><span class="dot"></span>30-Day Returns</div>
+    <div class="marquee-item"><span class="dot"></span>Expert Setup Service</div>
+    <div class="marquee-item"><span class="dot"></span>RGB Everything</div>
+    <div class="marquee-item"><span class="dot"></span>Pro Esports Gear</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════
+     FEATURES / USPs
+════════════════════════════════════════════════════ -->
+<section class="section" style="padding-bottom:60px">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">🚚</div>
+        <div class="feature-title">Free Delivery</div>
+        <div class="feature-desc">Complimentary delivery on all orders above ₹10,000 across India</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">3-Year Warranty</div>
+        <div class="feature-desc">Industry-leading warranty on all gaming laptops, desktops and monitors</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">↩️</div>
+        <div class="feature-title">Easy Returns</div>
+        <div class="feature-desc">30-day hassle-free return policy. No questions asked.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🎮</div>
+        <div class="feature-title">Expert Support</div>
+        <div class="feature-desc">Gaming specialists available Mon–Sun, 9am–10pm for build advice</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     SHOP BY CATEGORY
+════════════════════════════════════════════════════ -->
+<section class="section" style="padding-top:20px">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Browse by Type</div>
+        <h2 class="section-title">Shop by Category</h2>
+      </div>
+    </div>
+
+    <div class="categories-grid">
+      <a href="pages/products.html?cat=laptops" class="category-card">
+        <img src="https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=800&q=80" alt="Gaming Laptops">
+        <div class="category-card-overlay"></div>
+        <div class="category-card-body">
+          <div class="category-card-label">High Performance</div>
+          <h3 class="category-card-title">Gaming<br>Laptops</h3>
+          <div class="category-card-link">Shop Collection <span class="arrow">→</span></div>
+        </div>
+      </a>
+
+      <a href="pages/products.html?cat=desktops" class="category-card">
+        <img src="https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=800&q=80" alt="Gaming PCs">
+        <div class="category-card-overlay"></div>
+        <div class="category-card-body">
+          <div class="category-card-label">Custom RGB Builds</div>
+          <h3 class="category-card-title">Gaming<br>Desktops</h3>
+          <div class="category-card-link">Shop Collection <span class="arrow">→</span></div>
+        </div>
+      </a>
+
+      <a href="pages/products.html?cat=peripherals" class="category-card">
+        <img src="https://images.unsplash.com/photo-1616588589463-adafd36bcd0a?w=800&q=80" alt="Peripherals">
+        <div class="category-card-overlay"></div>
+        <div class="category-card-body">
+          <div class="category-card-label">RGB Pro Gear</div>
+          <h3 class="category-card-title">Keyboards &<br>Peripherals</h3>
+          <div class="category-card-link">Shop Collection <span class="arrow">→</span></div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     FEATURED PRODUCTS
+════════════════════════════════════════════════════ -->
+<section class="section" style="padding-top:20px">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Handpicked For You</div>
+        <h2 class="section-title">Featured Products</h2>
+      </div>
+      <a href="pages/products.html?featured=true" class="btn btn-ghost">View All →</a>
+    </div>
+
+    <div class="products-grid" id="featuredGrid">
+      <!-- skeleton -->
+      <div class="skeleton" style="height:380px;border-radius:8px"></div>
+      <div class="skeleton" style="height:380px;border-radius:8px"></div>
+      <div class="skeleton" style="height:380px;border-radius:8px"></div>
+      <div class="skeleton" style="height:380px;border-radius:8px"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     DEAL OF THE DAY (with countdown)
+════════════════════════════════════════════════════ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="deal-section">
+      <div class="deal-body">
+        <div class="deal-badge">
+          <span class="blink"></span>
+          ⚡ Limited Time Offer
+        </div>
+
+        <h2 class="deal-title">
+          ASUS ROG Strix G16<br>
+          — <em>25% Off</em>
+        </h2>
+
+        <p class="deal-desc">
+          Our best-selling gaming powerhouse at its lowest price ever. RTX 4080, Intel Core i9-14900HX, 240Hz QHD display, and full per-key RGB. Play harder.
+        </p>
+
+        <!-- Countdown -->
+        <div class="countdown">
+          <div class="countdown-unit">
+            <span class="countdown-num" id="cd-hours">24</span>
+            <div class="countdown-label">Hours</div>
+          </div>
+          <div class="countdown-sep">:</div>
+          <div class="countdown-unit">
+            <span class="countdown-num" id="cd-minutes">00</span>
+            <div class="countdown-label">Minutes</div>
+          </div>
+          <div class="countdown-sep">:</div>
+          <div class="countdown-unit">
+            <span class="countdown-num" id="cd-seconds">00</span>
+            <div class="countdown-label">Seconds</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a href="pages/products.html?id=p1" class="btn btn-red btn-lg">🔥 Grab This Deal</a>
+          <button onclick="Cart.add({id:'p1',name:'ASUS ROG Strix G16',price:169999,image:'https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&q=80'})" class="btn btn-outline btn-lg">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <div class="deal-image">
+        <img src="https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=800&q=80" alt="ASUS ROG Deal">
+        <div class="deal-image-overlay"></div>
+        <div class="deal-discount-tag">
+          <span class="pct">25%</span>
+          <span class="off">OFF</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     NEW ARRIVALS
+════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Just In</div>
+        <h2 class="section-title">New Arrivals</h2>
+      </div>
+      <a href="pages/products.html?sort=newest" class="btn btn-ghost">See All →</a>
+    </div>
+
+    <div class="products-grid" id="newArrivalsGrid">
+      <div class="skeleton" style="height:380px;border-radius:8px"></div>
+      <div class="skeleton" style="height:380px;border-radius:8px"></div>
+      <div class="skeleton" style="height:380px;border-radius:8px"></div>
+      <div class="skeleton" style="height:380px;border-radius:8px"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     TESTIMONIALS
+════════════════════════════════════════════════════ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">What Our Gamers Say</div>
+        <h2 class="section-title">Loved by 50,000+ Gamers</h2>
+      </div>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">
+          "The ROG Strix is an absolute beast. I went from 60fps to locked 240fps at max settings. The RGB lighting setup is insane and delivery was next-day. NEXUS never disappoints!"
+        </p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" style="background:linear-gradient(135deg,var(--cyan),var(--purple))">A</div>
+          <div>
+            <div class="testimonial-name">Arjun Singh</div>
+            <div class="testimonial-location">Mumbai, Maharashtra</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">
+          "Ordered the custom RGB PC build and honestly it transformed my entire setup. Every part was perfectly chosen, temperatures are amazing, and the cable management is chef's kiss."
+        </p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" style="background:linear-gradient(135deg,var(--red),var(--orange))">R</div>
+          <div>
+            <div class="testimonial-name">Riya Kapoor</div>
+            <div class="testimonial-location">Bangalore, Karnataka</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">
+          "NEXUS has the best gaming peripherals in India. My Razer keyboard and Logitech mouse combo arrived the same day. The quality is exactly like what pro players use. Highly recommend!"
+        </p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" style="background:linear-gradient(135deg,var(--green),var(--cyan))">P</div>
+          <div>
+            <div class="testimonial-name">Pranav Nair</div>
+            <div class="testimonial-location">Chennai, Tamil Nadu</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     INSTAGRAM / SETUP GALLERY
+════════════════════════════════════════════════════ -->
+<section class="section" style="padding-top:0;padding-bottom:0">
+  <div class="container" style="margin-bottom:16px">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">@nexusgaming.gg</div>
+        <h2 class="section-title">Setup Inspiration</h2>
+      </div>
+      <a href="https://instagram.com" target="_blank" class="btn btn-ghost">Follow Us →</a>
+    </div>
+  </div>
+  <div class="insta-grid">
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&q=80" alt="">
+      <div class="insta-item-overlay">📷</div>
+    </div>
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&q=80" alt="">
+      <div class="insta-item-overlay">📷</div>
+    </div>
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1616588589463-adafd36bcd0a?w=400&q=80" alt="">
+      <div class="insta-item-overlay">📷</div>
+    </div>
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=400&q=80" alt="">
+      <div class="insta-item-overlay">📷</div>
+    </div>
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1598550476439-6847785fcea6?w=400&q=80" alt="">
+      <div class="insta-item-overlay">📷</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">NEXUS<span>GG</span></div>
+        <p class="footer-desc">
+          India's premier gaming gear destination. From weekend warriors to pro esports players — we fuel champions with premium equipment.
+        </p>
+        <div class="footer-social">
+          <a href="#" class="social-btn" title="Discord">💬</a>
+          <a href="#" class="social-btn" title="YouTube">▶</a>
+          <a href="#" class="social-btn" title="Twitter">𝕏</a>
+          <a href="#" class="social-btn" title="Instagram">📸</a>
+          <a href="#" class="social-btn" title="Twitch">🟣</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Shop</div>
+        <ul class="footer-links">
+          <li><a href="pages/products.html?cat=laptops">Gaming Laptops</a></li>
+          <li><a href="pages/products.html?cat=desktops">Gaming PCs</a></li>
+          <li><a href="pages/products.html?cat=monitors">Monitors</a></li>
+          <li><a href="pages/products.html?cat=keyboards">Keyboards</a></li>
+          <li><a href="pages/products.html?cat=mice">Gaming Mice</a></li>
+          <li><a href="pages/products.html?cat=headsets">Headsets</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Account</div>
+        <ul class="footer-links">
+          <li><a href="pages/login.html">Sign In</a></li>
+          <li><a href="pages/register.html">Create Account</a></li>
+          <li><a href="pages/orders.html">My Orders</a></li>
+          <li><a href="pages/wishlist.html">Wishlist</a></li>
+          <li><a href="pages/cart.html">Cart</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Help</div>
+        <ul class="footer-links">
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Shipping Policy</a></li>
+          <li><a href="#">Return Policy</a></li>
+          <li><a href="#">Warranty Claims</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Build Advisor</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2025 NEXUS Gaming™. All rights reserved.</span>
+      <span style="display:flex;align-items:center;gap:8px">
+        <span>💳 UPI</span>
+        <span>💳 Cards</span>
+        <span>💳 EMI</span>
+        <span>💳 COD</span>
+      </span>
+      <span>Made with ⚡ in India</span>
+    </div>
+  </div>
+</footer>
+
+
+<script src="js/main.js"></script>
+</body>
+</html>

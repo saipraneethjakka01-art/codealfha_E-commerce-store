@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us — NEXUS Gaming</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      padding: 60px 0 100px;
+      align-items: start;
+    }
+    .contact-info-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 32px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 14px;
+      transition: all 0.3s var(--ease);
+    }
+    .contact-info-card:hover {
+      border-color: rgba(0,245,255,0.25);
+      transform: translateX(4px);
+    }
+    .contact-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--radius2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      border: 1px solid;
+    }
+    .contact-form-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-form-card::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--red));
+      margin: -36px -36px 32px;
+      border-radius: var(--radius2) var(--radius2) 0 0;
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text2);
+      margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.25s;
+    }
+    .form-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,245,255,0.1); }
+    .form-input::placeholder { color: var(--text3); }
+    textarea.form-input { resize: vertical; min-height: 130px; }
+    .subject-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .subject-btn {
+      padding: 7px 14px;
+      border-radius: 100px;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .subject-btn:hover, .subject-btn.active {
+      background: rgba(0,245,255,0.08);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: color 0.2s;
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+    }
+    .faq-question:hover { color: var(--cyan); }
+    .faq-icon {
+      font-size: 20px;
+      color: var(--text3);
+      transition: transform 0.3s;
+      flex-shrink: 0;
+      margin-left: 16px;
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s var(--ease), padding 0.3s;
+      font-size: 0.875rem;
+      color: var(--text2);
+      line-height: 1.7;
+    }
+    .faq-item.open .faq-answer { max-height: 300px; padding-bottom: 18px; }
+    .faq-item.open .faq-icon { transform: rotate(45deg); color: var(--cyan); }
+    .faq-item.open .faq-question { color: var(--cyan); }
+    @media(max-width:900px) { .contact-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div class="announce-bar">🎮 Free Delivery above <strong>₹10,000</strong> &nbsp;·&nbsp; Code: <span>NEXUS15</span></div>
+
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="../index.html" class="nav-logo">NEXUS<span>GG</span></a>
+    <div class="nav-links">
+      <a href="../index.html"                class="nav-link">Home</a>
+      <a href="products.html"               class="nav-link">Shop</a>
+      <a href="products.html?cat=laptops"   class="nav-link">Laptops</a>
+      <a href="products.html?cat=monitors"  class="nav-link">Monitors</a>
+      <a href="products.html?cat=peripherals" class="nav-link">Peripherals</a>
+      <a href="products.html?cat=deals"     class="nav-link">🔥 Deals</a>
+    </div>
+    <div class="nav-search">
+      <span class="nav-search-icon">⌕</span>
+      <input id="navSearch" type="search" placeholder="Search gaming gear…">
+    </div>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" onclick="location.href='wishlist.html'">♡</button>
+      <button class="nav-icon-btn" onclick="location.href='cart.html'" style="position:relative">
+        🛒<span class="cart-count" style="display:none">0</span>
+      </button>
+      <a href="login.html" class="btn-nav-cta">Sign In</a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- Page Header -->
+<div style="padding-top:calc(var(--nav-h)+44px);background:var(--bg2);border-bottom:1px solid var(--border)">
+  <div class="container" style="padding:48px 0 40px">
+    <div class="section-eyebrow" style="margin-bottom:12px">Get in Touch</div>
+    <h1 style="font-family:var(--font-display);font-size:clamp(1.8rem,3vw,2.8rem);font-weight:800;margin-bottom:12px">
+      We're Here to Help
+    </h1>
+    <p style="color:var(--text2);font-size:1rem;max-width:520px;line-height:1.7">
+      Questions about your order, product advice, or just want to talk gaming? Our team of expert gamers is ready.
+    </p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="contact-layout">
+
+    <!-- Left: Info -->
+    <div>
+      <div class="section-eyebrow" style="margin-bottom:20px">Contact Information</div>
+
+      <div class="contact-info-card">
+        <div class="contact-icon" style="background:rgba(0,245,255,0.08);border-color:rgba(0,245,255,0.2);color:var(--cyan)">📧</div>
+        <div>
+          <div style="font-family:var(--font-ui);font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:4px">Email Us</div>
+          <div style="font-family:var(--font-ui);font-size:1rem;font-weight:700;color:var(--text);margin-bottom:2px">support@nexusgg.com</div>
+          <div style="font-size:0.8rem;color:var(--text2)">Response within 2 business hours</div>
+        </div>
+      </div>
+
+      <div class="contact-info-card">
+        <div class="contact-icon" style="background:rgba(180,0,255,0.08);border-color:rgba(180,0,255,0.2);color:var(--purple)">📞</div>
+        <div>
+          <div style="font-family:var(--font-ui);font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:4px">Call Us</div>
+          <div style="font-family:var(--font-ui);font-size:1rem;font-weight:700;color:var(--text);margin-bottom:2px">+91 80 4567 8900</div>
+          <div style="font-size:0.8rem;color:var(--text2)">Mon–Sun, 9:00 AM – 10:00 PM IST</div>
+        </div>
+      </div>
+
+      <div class="contact-info-card">
+        <div class="contact-icon" style="background:rgba(255,0,60,0.08);border-color:rgba(255,0,60,0.2);color:var(--red)">💬</div>
+        <div>
+          <div style="font-family:var(--font-ui);font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:4px">Live Chat</div>
+          <div style="font-family:var(--font-ui);font-size:1rem;font-weight:700;color:var(--text);margin-bottom:2px">Discord Community</div>
+          <div style="font-size:0.8rem;color:var(--text2)">Join 15,000+ gamers on our Discord</div>
+        </div>
+      </div>
+
+      <div class="contact-info-card">
+        <div class="contact-icon" style="background:rgba(0,255,136,0.08);border-color:rgba(0,255,136,0.2);color:var(--green)">📍</div>
+        <div>
+          <div style="font-family:var(--font-ui);font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:4px">Head Office</div>
+          <div style="font-family:var(--font-ui);font-size:1rem;font-weight:700;color:var(--text);margin-bottom:2px">NEXUS Gaming HQ</div>
+          <div style="font-size:0.8rem;color:var(--text2)">12 Tech Park Road, Whitefield, Bangalore 560066</div>
+        </div>
+      </div>
+
+      <!-- FAQ Section -->
+      <div style="margin-top:40px">
+        <div class="section-eyebrow" style="margin-bottom:20px">Frequently Asked Questions</div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:4px 24px">
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              How long does delivery take?
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">Standard delivery takes 3–5 business days across India. Same-day delivery is available in Bangalore, Mumbai, Delhi, Hyderabad, and Chennai for orders placed before 12 PM.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Are all products genuine / authentic?
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">Absolutely. We are authorised resellers for all brands we carry — ASUS ROG, Razer, Logitech G, Corsair, SteelSeries, and more. Every product comes with official manufacturer warranty.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              What is your return policy?
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">We offer a 30-day no-questions-asked return policy for all products. Items must be in original packaging with all accessories. Refunds are processed within 5–7 business days.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Do you offer EMI / financing?
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">Yes! We offer 0% EMI on 3, 6, and 12-month plans via all major credit cards and Bajaj Finserv. No processing fee for orders above ₹15,000.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Can you help me build a custom gaming PC?
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">Definitely! Our Build Advisor service is free. Chat with our expert team, share your budget and use case, and we'll recommend the perfect parts list. We also offer assembly and testing service.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Contact Form -->
+    <div>
+      <div class="contact-form-card">
+        <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;margin-bottom:6px">Send a Message</h2>
+        <p style="font-family:var(--font-ui);font-size:0.875rem;color:var(--text2);margin-bottom:24px">Fill out the form and our gaming experts will reply within 2 hours.</p>
+
+        <div style="margin-bottom:18px">
+          <div class="form-label">Subject</div>
+          <div class="subject-options">
+            <button class="subject-btn active" onclick="selectSubject(this)">🛒 Order Issue</button>
+            <button class="subject-btn" onclick="selectSubject(this)">🔧 Tech Support</button>
+            <button class="subject-btn" onclick="selectSubject(this)">💡 Product Advice</button>
+            <button class="subject-btn" onclick="selectSubject(this)">↩️ Returns</button>
+            <button class="subject-btn" onclick="selectSubject(this)">🤝 Partnership</button>
+            <button class="subject-btn" onclick="selectSubject(this)">❓ Other</button>
+          </div>
+        </div>
+
+        <form id="contactForm" onsubmit="sendMessage(event)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="form-group">
+              <label class="form-label">First Name</label>
+              <input type="text" class="form-input" id="cFirst" placeholder="Arjun" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input type="text" class="form-input" id="cLast" placeholder="Singh" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="cEmail" placeholder="gamer@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone (Optional)</label>
+            <input type="tel" class="form-input" id="cPhone" placeholder="9876543210">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Order ID (if applicable)</label>
+            <input type="text" class="form-input" id="cOrder" placeholder="NX1A2B3C4D">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-input" id="cMsg" placeholder="Describe your issue or question in detail. Our team of gamers will help!" required></textarea>
+          </div>
+          <div style="margin-bottom:20px">
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-family:var(--font-ui);font-size:0.8rem;color:var(--text2)">
+              <input type="checkbox" style="margin-top:2px;accent-color:var(--cyan)" required>
+              I agree to the <a href="#" style="color:var(--cyan)">Privacy Policy</a> and consent to being contacted.
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="sendBtn">
+            ⚡ Send Message
+          </button>
+        </form>
+
+        <!-- Success state -->
+        <div id="formSuccess" style="display:none;text-align:center;padding:32px 0">
+          <div style="font-size:52px;margin-bottom:14px">🎮</div>
+          <h3 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:8px">Message Sent!</h3>
+          <p style="font-family:var(--font-ui);font-size:0.9rem;color:var(--text2);margin-bottom:20px">
+            Our gaming experts will reply to your email within 2 hours.
+          </p>
+          <button onclick="resetForm()" class="btn btn-outline btn-sm">Send Another</button>
+        </div>
+      </div>
+
+      <!-- Social links -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:24px;margin-top:16px">
+        <div style="font-family:var(--font-ui);font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:16px">Follow & Join Our Community</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="#" class="btn btn-ghost btn-sm" style="flex:1;min-width:100px">💬 Discord</a>
+          <a href="#" class="btn btn-ghost btn-sm" style="flex:1;min-width:100px">▶ YouTube</a>
+          <a href="#" class="btn btn-ghost btn-sm" style="flex:1;min-width:100px">𝕏 Twitter</a>
+          <a href="#" class="btn btn-ghost btn-sm" style="flex:1;min-width:100px">📸 Instagram</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">NEXUS<span>GG</span></div>
+        <p class="footer-desc">India's premier gaming gear destination. Trusted by 50,000+ gamers.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn">💬</a>
+          <a href="#" class="social-btn">▶</a>
+          <a href="#" class="social-btn">𝕏</a>
+          <a href="#" class="social-btn">📸</a>
+          <a href="#" class="social-btn">🟣</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Shop</div>
+        <ul class="footer-links">
+          <li><a href="products.html?cat=laptops">Gaming Laptops</a></li>
+          <li><a href="products.html?cat=desktops">Gaming PCs</a></li>
+          <li><a href="products.html?cat=monitors">Monitors</a></li>
+          <li><a href="products.html?cat=peripherals">Peripherals</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Help</div>
+        <ul class="footer-links">
+          <li><a href="#">Shipping Policy</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Warranty</a></li>
+          <li><a href="#">FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 NEXUS Gaming™. All rights reserved.</span>
+      <span style="display:flex;align-items:center;gap:8px"><span>💳 UPI</span><span>💳 Cards</span><span>💳 EMI</span><span>💳 COD</span></span>
+      <span>Made with ⚡ in India</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script>
+  // FAQ accordion
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Subject selector
+  let selectedSubject = 'Order Issue';
+  function selectSubject(btn) {
+    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedSubject = btn.textContent.replace(/^[^\w]+/, '').trim();
+  }
+
+  // Form submit
+  function sendMessage(e) {
+    e.preventDefault();
+    const btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    setTimeout(() => {
+      document.getElementById('contactForm').style.display = 'none';
+      document.getElementById('formSuccess').style.display = 'block';
+      Toast.show('Message sent! We\'ll reply within 2 hours.', 'success');
+    }, 1000);
+  }
+
+  function resetForm() {
+    document.getElementById('contactForm').reset();
+    document.getElementById('contactForm').style.display = 'block';
+    document.getElementById('formSuccess').style.display = 'none';
+    document.getElementById('sendBtn').disabled = false;
+    document.getElementById('sendBtn').textContent = '⚡ Send Message';
+  }
+</script>
+</body>
+</html>

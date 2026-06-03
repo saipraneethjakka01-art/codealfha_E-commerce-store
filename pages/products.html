@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All Products — NEXUS Gaming</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .products-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 28px;
+      padding: 40px 0 80px;
+      align-items: start;
+    }
+
+    /* ── Filter Sidebar ── */
+    .filter-sidebar {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 24px;
+      position: sticky;
+      top: calc(var(--nav-h) + 60px);
+    }
+
+    .filter-heading {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-section { margin-bottom: 28px; }
+
+    .filter-section-label {
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 12px;
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text2);
+      transition: all 0.2s;
+    }
+    .filter-option:hover { background: var(--bg-glass); color: var(--text); }
+    .filter-option.active { color: var(--cyan); background: rgba(0,245,255,0.06); }
+    .filter-option input[type="radio"],
+    .filter-option input[type="checkbox"] { accent-color: var(--cyan); width: 15px; height: 15px; }
+
+    .price-inputs {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .price-input {
+      flex: 1;
+      padding: 8px 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      font-family: var(--font-ui);
+    }
+    .price-input:focus { border-color: var(--cyan); }
+
+    .rating-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .rating-pill {
+      padding: 5px 12px;
+      border-radius: 100px;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .rating-pill:hover, .rating-pill.active {
+      background: rgba(0,245,255,0.08);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* ── Top Bar ── */
+    .products-topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      margin-bottom: 20px;
+    }
+
+    .topbar-select {
+      padding: 8px 14px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .topbar-select:focus { border-color: var(--cyan); }
+
+    .topbar-results {
+      margin-left: auto;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      color: var(--text2);
+    }
+
+    /* keyword banner */
+    .keyword-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(0,245,255,0.04);
+      border: 1px solid rgba(0,245,255,0.15);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      font-family: var(--font-ui);
+      font-size: 0.875rem;
+      color: var(--text2);
+    }
+
+    /* empty state */
+    .empty-state {
+      text-align: center;
+      padding: 80px 0;
+      grid-column: 1/-1;
+    }
+    .empty-icon { font-size: 64px; margin-bottom: 16px; }
+
+    /* pagination */
+    .pagination {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 40px;
+    }
+    .page-btn {
+      width: 40px; height: 40px;
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text2);
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .page-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .page-btn.active { background: var(--cyan); color: #000; border-color: var(--cyan); }
+    .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* mobile filter btn */
+    .mobile-filter-btn {
+      display: none;
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 30px rgba(0,245,255,0.2);
+    }
+
+    @media(max-width:900px) {
+      .products-layout { grid-template-columns: 1fr; }
+      .filter-sidebar {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 600;
+        border-radius: 0;
+        overflow-y: auto;
+      }
+      .filter-sidebar.open { display: block; }
+      .mobile-filter-btn { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Announcement Bar -->
+<div class="announce-bar">
+  🎮 Free Delivery on orders above <strong>₹10,000</strong>&nbsp;·&nbsp;Use code <span>NEXUS15</span> for 15% off
+</div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="../index.html" class="nav-logo">NEXUS<span>GG</span></a>
+    <div class="nav-links">
+      <a href="../index.html"                       class="nav-link">Home</a>
+      <a href="products.html"                       class="nav-link active">Shop</a>
+      <a href="products.html?cat=laptops"           class="nav-link">Laptops</a>
+      <a href="products.html?cat=monitors"          class="nav-link">Monitors</a>
+      <a href="products.html?cat=peripherals"       class="nav-link">Peripherals</a>
+      <a href="products.html?cat=deals"             class="nav-link">🔥 Deals</a>
+    </div>
+    <div class="nav-search">
+      <span class="nav-search-icon">⌕</span>
+      <input id="navSearch" type="search" placeholder="Search gaming gear…">
+    </div>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" onclick="location.href='wishlist.html'" title="Wishlist">♡</button>
+      <button class="nav-icon-btn" onclick="location.href='cart.html'" style="position:relative">
+        🛒<span class="cart-count" style="display:none">0</span>
+      </button>
+      <a href="login.html" class="btn-nav-cta">Sign In</a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrapper" style="padding-top:calc(var(--nav-h) + 44px)">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <div style="display:flex;align-items:center;gap:8px;padding:24px 0 0;font-family:var(--font-ui);font-size:0.8rem;color:var(--text3)">
+      <a href="../index.html" style="color:var(--text3);transition:color 0.2s" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text3)'">Home</a>
+      <span>›</span>
+      <span id="breadcrumbLabel" style="color:var(--cyan)">All Products</span>
+    </div>
+
+    <div class="products-layout">
+
+      <!-- ── Sidebar ────────────────────────────────── -->
+      <aside class="filter-sidebar" id="filterSidebar">
+        <div class="filter-heading">
+          Filters
+          <button onclick="clearAll()" style="font-family:var(--font-ui);font-size:0.75rem;color:var(--cyan);background:none;border:none;cursor:pointer;letter-spacing:0.05em">Clear All</button>
+        </div>
+
+        <!-- Category -->
+        <div class="filter-section">
+          <div class="filter-section-label">Category</div>
+          <label class="filter-option"><input type="radio" name="cat" value=""> All</label>
+          <label class="filter-option"><input type="radio" name="cat" value="laptops"> 💻 Laptops</label>
+          <label class="filter-option"><input type="radio" name="cat" value="desktops"> 🖥️ Desktops</label>
+          <label class="filter-option"><input type="radio" name="cat" value="monitors"> 🖥 Monitors</label>
+          <label class="filter-option"><input type="radio" name="cat" value="keyboards"> ⌨️ Keyboards</label>
+          <label class="filter-option"><input type="radio" name="cat" value="mice"> 🖱️ Mice</label>
+          <label class="filter-option"><input type="radio" name="cat" value="headsets"> 🎧 Headsets</label>
+          <label class="filter-option"><input type="radio" name="cat" value="controllers"> 🎮 Controllers</label>
+          <label class="filter-option"><input type="radio" name="cat" value="accessories"> 🔧 Accessories</label>
+        </div>
+
+        <!-- Price -->
+        <div class="filter-section">
+          <div class="filter-section-label">Price Range (₹)</div>
+          <div class="price-inputs">
+            <input type="number" class="price-input" id="minPrice" placeholder="Min">
+            <span style="color:var(--text3)">—</span>
+            <input type="number" class="price-input" id="maxPrice" placeholder="Max">
+          </div>
+          <button onclick="applyPrice()" class="btn btn-ghost btn-sm btn-full" style="margin-top:10px">Apply Price</button>
+        </div>
+
+        <!-- Rating -->
+        <div class="filter-section">
+          <div class="filter-section-label">Min Rating</div>
+          <div class="rating-btns">
+            <button class="rating-pill" data-r="">All</button>
+            <button class="rating-pill" data-r="4">★ 4+</button>
+            <button class="rating-pill" data-r="4.5">★ 4.5+</button>
+            <button class="rating-pill" data-r="5">★ 5.0</button>
+          </div>
+        </div>
+
+        <!-- Badge filter -->
+        <div class="filter-section">
+          <div class="filter-section-label">Offers</div>
+          <label class="filter-option"><input type="checkbox" id="onSale"> 🏷️ On Sale</label>
+          <label class="filter-option"><input type="checkbox" id="onlyNew"> 🆕 New Arrivals</label>
+          <label class="filter-option"><input type="checkbox" id="onlyHot"> 🔥 Hot Items</label>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="closeSidebarBtn" onclick="closeSidebar()" style="display:none">
+          Apply Filters
+        </button>
+      </aside>
+
+      <!-- ── Main Content ────────────────────────────── -->
+      <div>
+        <!-- Topbar -->
+        <div class="products-topbar">
+          <span style="font-family:var(--font-ui);font-size:0.85rem;color:var(--text2);font-weight:600">Sort:</span>
+          <select class="topbar-select" id="sortSelect">
+            <option value="">Newest First</option>
+            <option value="price_asc">Price: Low → High</option>
+            <option value="price_desc">Price: High → Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="popular">Most Popular</option>
+          </select>
+          <span style="font-family:var(--font-ui);font-size:0.85rem;color:var(--text2);font-weight:600">Show:</span>
+          <select class="topbar-select" id="limitSelect">
+            <option value="12">12</option>
+            <option value="24">24</option>
+            <option value="48">48</option>
+          </select>
+          <span class="topbar-results" id="resultsLabel">Loading...</span>
+        </div>
+
+        <!-- Keyword banner -->
+        <div id="kwBanner" class="keyword-banner" style="display:none">
+          <span>Results for: <strong id="kwText" style="color:var(--text)"></strong></span>
+          <button onclick="clearKw()" style="background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;line-height:1">✕</button>
+        </div>
+
+        <!-- Grid -->
+        <div class="products-grid" id="productsGrid">
+          <div class="skeleton" style="height:380px;border-radius:8px"></div>
+          <div class="skeleton" style="height:380px;border-radius:8px"></div>
+          <div class="skeleton" style="height:380px;border-radius:8px"></div>
+          <div class="skeleton" style="height:380px;border-radius:8px"></div>
+          <div class="skeleton" style="height:380px;border-radius:8px"></div>
+          <div class="skeleton" style="height:380px;border-radius:8px"></div>
+        </div>
+
+        <!-- Empty -->
+        <div id="emptyState" class="empty-state" style="display:none">
+          <div class="empty-icon">🔍</div>
+          <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-bottom:8px">No Products Found</h3>
+          <p style="color:var(--text2);margin-bottom:24px">Try different filters or search terms</p>
+          <button class="btn btn-primary" onclick="clearAll()">Clear Filters</button>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile filter button -->
+<button class="btn btn-primary mobile-filter-btn" onclick="openSidebar()">⚡ Filters</button>
+
+<script src="../js/main.js"></script>
+<script>
+  // ── State ───────────────────────────────────────────────────────
+  const state = { cat:'', q:'', minPrice:'', maxPrice:'', rating:'', sort:'', limit:12, page:1, sale:false, newOnly:false, hot:false };
+
+  // ── Init from URL ────────────────────────────────────────────────
+  function initFromURL() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('cat'))      { state.cat = p.get('cat'); setRadio(state.cat); }
+    if (p.get('q'))        { state.q = p.get('q'); showKwBanner(state.q); }
+    if (p.get('featured')) { state.badge = 'featured'; }
+    if (p.get('sort'))     { state.sort = p.get('sort'); document.getElementById('sortSelect').value = state.sort; }
+    updateBreadcrumb();
+    render();
+  }
+
+  function setRadio(val) {
+    const r = document.querySelector(`input[name="cat"][value="${val}"]`);
+    if (r) r.checked = true;
+  }
+
+  function updateBreadcrumb() {
+    const labels = { laptops:'Laptops', desktops:'Desktops', monitors:'Monitors', keyboards:'Keyboards', mice:'Mice', headsets:'Headsets', controllers:'Controllers', accessories:'Accessories' };
+    const lbl = document.getElementById('breadcrumbLabel');
+    lbl.textContent = state.cat ? (labels[state.cat] || state.cat) : 'All Products';
+  }
+
+  // ── Render ───────────────────────────────────────────────────────
+  function render() {
+    let products = [...PRODUCTS];
+
+    // Filter by category
+    if (state.cat) {
+      const catMap = {
+        laptops: ['Laptops'], desktops: ['Desktops'], monitors: ['Monitors'],
+        keyboards: ['Keyboards'], mice: ['Mice'], headsets: ['Headsets'],
+        controllers: ['Controllers'], accessories: ['Accessories'],
+        peripherals: ['Keyboards','Mice','Headsets','Controllers','Accessories'],
+        deals: PRODUCTS.filter(p => p.badge === 'SALE' || p.badge === 'HOT').map(p => p.id)
+      };
+      if (state.cat === 'peripherals') {
+        products = products.filter(p => catMap.peripherals.includes(p.category));
+      } else if (state.cat === 'deals') {
+        products = products.filter(p => p.badge === 'SALE' || p.badge === 'HOT');
+      } else {
+        const cats = catMap[state.cat] || [state.cat];
+        products = products.filter(p => cats.some(c => p.category.toLowerCase() === c.toLowerCase()));
+      }
+    }
+
+    // Filter by keyword
+    if (state.q) {
+      const q = state.q.toLowerCase();
+      products = products.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+      );
+    }
+
+    // Filter by price
+    if (state.minPrice) products = products.filter(p => (p.discountPrice||p.price) >= Number(state.minPrice));
+    if (state.maxPrice) products = products.filter(p => (p.discountPrice||p.price) <= Number(state.maxPrice));
+
+    // Filter by rating
+    if (state.rating) products = products.filter(p => (p.rating||0) >= Number(state.rating));
+
+    // Filter by badge
+    if (state.sale)    products = products.filter(p => p.badge === 'SALE');
+    if (state.newOnly) products = products.filter(p => p.badge === 'NEW');
+    if (state.hot)     products = products.filter(p => p.badge === 'HOT');
+
+    // Sort
+    if (state.sort === 'price_asc')  products.sort((a,b) => (a.discountPrice||a.price) - (b.discountPrice||b.price));
+    if (state.sort === 'price_desc') products.sort((a,b) => (b.discountPrice||b.price) - (a.discountPrice||a.price));
+    if (state.sort === 'rating')     products.sort((a,b) => (b.rating||0) - (a.rating||0));
+    if (state.sort === 'popular')    products.sort((a,b) => (b.reviews||0) - (a.reviews||0));
+
+    const total = products.length;
+    document.getElementById('resultsLabel').textContent = `${total} product${total !== 1 ? 's' : ''} found`;
+
+    // Paginate
+    const limit = state.limit;
+    const start = (state.page - 1) * limit;
+    const paged = products.slice(start, start + limit);
+
+    const grid = document.getElementById('productsGrid');
+    const empty = document.getElementById('emptyState');
+
+    if (paged.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+      grid.innerHTML = paged.map(buildProductCard).join('');
+      initScrollReveal();
+    }
+
+    renderPagination(total, limit);
+  }
+
+  // ── Pagination ───────────────────────────────────────────────────
+  function renderPagination(total, limit) {
+    const pages = Math.ceil(total / limit);
+    const el = document.getElementById('pagination');
+    if (pages <= 1) { el.innerHTML = ''; return; }
+
+    let html = `<button class="page-btn" onclick="goTo(${state.page-1})" ${state.page===1?'disabled':''}>←</button>`;
+    for (let i = 1; i <= pages; i++) {
+      if (pages <= 7 || i === 1 || i === pages || Math.abs(i - state.page) <= 1) {
+        html += `<button class="page-btn ${i===state.page?'active':''}" onclick="goTo(${i})">${i}</button>`;
+      } else if (Math.abs(i - state.page) === 2) {
+        html += `<span style="color:var(--text3);padding:0 4px">…</span>`;
+      }
+    }
+    html += `<button class="page-btn" onclick="goTo(${state.page+1})" ${state.page===pages?'disabled':''}>→</button>`;
+    el.innerHTML = html;
+  }
+
+  function goTo(page) { state.page = page; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+  // ── Filter Handlers ──────────────────────────────────────────────
+  document.querySelectorAll('input[name="cat"]').forEach(r => {
+    r.addEventListener('change', () => { state.cat = r.value; state.page = 1; updateBreadcrumb(); render(); });
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; state.page = 1; render(); });
+  document.getElementById('limitSelect').addEventListener('change', e => { state.limit = Number(e.target.value); state.page = 1; render(); });
+
+  document.querySelectorAll('.rating-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rating-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.rating = btn.dataset.r;
+      state.page = 1;
+      render();
+    });
+  });
+
+  document.getElementById('onSale').addEventListener('change',    e => { state.sale    = e.target.checked; state.page=1; render(); });
+  document.getElementById('onlyNew').addEventListener('change',   e => { state.newOnly = e.target.checked; state.page=1; render(); });
+  document.getElementById('onlyHot').addEventListener('change',   e => { state.hot     = e.target.checked; state.page=1; render(); });
+
+  function applyPrice() {
+    state.minPrice = document.getElementById('minPrice').value;
+    state.maxPrice = document.getElementById('maxPrice').value;
+    state.page = 1;
+    render();
+  }
+
+  function clearAll() {
+    state.cat=''; state.q=''; state.minPrice=''; state.maxPrice=''; state.rating=''; state.sort=''; state.page=1; state.sale=false; state.newOnly=false; state.hot=false;
+    document.querySelectorAll('input[name="cat"]')[0].checked = true;
+    document.getElementById('minPrice').value = '';
+    document.getElementById('maxPrice').value = '';
+    document.getElementById('sortSelect').value = '';
+    document.querySelectorAll('.rating-pill').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#filterSidebar input[type="checkbox"]').forEach(c => c.checked = false);
+    hideKwBanner();
+    updateBreadcrumb();
+    render();
+  }
+
+  function showKwBanner(q) {
+    document.getElementById('kwBanner').style.display = 'flex';
+    document.getElementById('kwText').textContent = q;
+  }
+  function hideKwBanner() {
+    document.getElementById('kwBanner').style.display = 'none';
+  }
+  function clearKw() {
+    state.q = '';
+    hideKwBanner();
+    history.replaceState({}, '', window.location.pathname);
+    render();
+  }
+
+  // ── Mobile sidebar ───────────────────────────────────────────────
+  function openSidebar()  {
+    document.getElementById('filterSidebar').classList.add('open');
+    document.getElementById('closeSidebarBtn').style.display = 'flex';
+  }
+  function closeSidebar() {
+    document.getElementById('filterSidebar').classList.remove('open');
+  }
+
+  // ── Nav search ───────────────────────────────────────────────────
+  document.getElementById('navSearch').addEventListener('keypress', e => {
+    if (e.key === 'Enter' && e.target.value.trim()) {
+      state.q = e.target.value.trim();
+      state.page = 1;
+      showKwBanner(state.q);
+      render();
+    }
+  });
+
+  initFromURL();
+</script>
+</body>
+</html>

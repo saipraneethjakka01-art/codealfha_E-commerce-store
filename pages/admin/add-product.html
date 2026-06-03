@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Product — NEXUS Admin</title>
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    .drop-zone {
+      border:2px dashed var(--border);
+      border-radius:8px;
+      padding:36px;
+      text-align:center;
+      cursor:pointer;
+      transition:all 0.3s;
+      position:relative;
+      background:var(--bg3);
+    }
+    .drop-zone:hover,.drop-zone.dragover { border-color:var(--cyan); background:rgba(0,245,255,0.04); }
+    .drop-zone input[type="file"] { position:absolute;inset:0;opacity:0;cursor:pointer; }
+    .previews { display:flex;gap:10px;flex-wrap:wrap;margin-top:12px; }
+    .preview-thumb { position:relative;width:80px;height:80px;border-radius:6px;overflow:hidden;border:1px solid var(--border); }
+    .preview-thumb img { width:100%;height:100%;object-fit:cover;filter:saturate(0.7); }
+    .preview-thumb .rm { position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;border:none;font-weight:700; }
+    .pwd-bar-wrap { height:4px;border-radius:2px;background:var(--border);margin-top:6px; }
+    .disc-preview { font-family:var(--font-ui);font-size:0.75rem;margin-top:5px; }
+  </style>
+</head>
+<body>
+<div class="admin-shell">
+  <header class="admin-topbar">
+    <div class="topbar-logo">NEXUS<span>GG</span></div>
+    <div class="topbar-badge">Admin Panel</div>
+    <div class="topbar-right">
+      <a href="../../index.html" class="topbar-btn">🏠</a>
+      <button class="topbar-btn" onclick="logout()">🚪</button>
+      <div class="topbar-user">
+        <div class="topbar-avatar" id="topbarAvatar">A</div>
+        <span id="topbarUserName">Admin</span>
+      </div>
+    </div>
+  </header>
+
+  <aside class="admin-sidebar">
+    <div class="sidebar-section">Overview</div>
+    <a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span>Dashboard</a>
+    <div class="sidebar-section">Catalog</div>
+    <a href="products.html"    class="sidebar-link"><span class="sidebar-icon">📦</span>All Products</a>
+    <a href="add-product.html" class="sidebar-link active"><span class="sidebar-icon">➕</span>Add Product</a>
+    <div class="sidebar-section">Sales</div>
+    <a href="orders.html" class="sidebar-link"><span class="sidebar-icon">🛒</span>Orders</a>
+    <div class="sidebar-section">People</div>
+    <a href="users.html"  class="sidebar-link"><span class="sidebar-icon">👥</span>Users</a>
+    <div class="sidebar-bottom">
+      <a href="../../index.html" class="sidebar-link"><span class="sidebar-icon">🏠</span>View Store</a>
+      <button onclick="logout()" class="sidebar-link" style="width:100%;color:var(--red)"><span class="sidebar-icon">🚪</span>Logout</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Add New Product</div>
+        <div class="page-subtitle">Fill in the details to add a gaming product</div>
+      </div>
+      <a href="products.html" class="btn btn-ghost btn-sm">← Back to Products</a>
+    </div>
+
+    <form id="addForm" onsubmit="submitProduct(event)">
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start">
+
+        <!-- Left column -->
+        <div>
+          <!-- Basic Info -->
+          <div class="admin-card" style="margin-bottom:20px">
+            <div class="card-header"><div class="card-title">📋 Basic Information</div></div>
+            <div style="padding:20px">
+              <div class="form-group">
+                <label class="form-label">Product Name *</label>
+                <input class="form-input" id="pName" placeholder="e.g. ASUS ROG Strix G16 RTX 4080" required oninput="updatePreview()">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Description *</label>
+                <textarea class="form-input" id="pDesc" rows="4" placeholder="Detailed product description with key features and specs…" required></textarea>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Brand *</label>
+                  <input class="form-input" id="pBrand" placeholder="e.g. ASUS, Razer, Logitech" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Category *</label>
+                  <select class="form-input" id="pCategory" required onchange="updatePreview()">
+                    <option value="">Select category</option>
+                    <option>Laptops</option><option>Desktops</option><option>Monitors</option>
+                    <option>Keyboards</option><option>Mice</option><option>Headsets</option>
+                    <option>Controllers</option><option>Accessories</option><option>PC Parts</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tags (comma-separated)</label>
+                <input class="form-input" id="pTags" placeholder="gaming, rgb, wireless, 4k">
+              </div>
+            </div>
+          </div>
+
+          <!-- Images -->
+          <div class="admin-card">
+            <div class="card-header"><div class="card-title">🖼️ Product Images</div></div>
+            <div style="padding:20px">
+              <div class="drop-zone" id="dropZone">
+                <input type="file" id="imgFiles" multiple accept="image/*" onchange="handleFiles(this)">
+                <div style="font-size:36px;margin-bottom:10px">📸</div>
+                <div style="font-family:var(--font-ui);font-weight:700;margin-bottom:4px">Drop images here or click to browse</div>
+                <div style="font-family:var(--font-ui);font-size:0.78rem;color:var(--text3)">PNG, JPG, WebP — max 5MB each, up to 5 images</div>
+              </div>
+              <div class="previews" id="imagePreviews"></div>
+              <div style="margin-top:14px">
+                <label class="form-label">Or paste an image URL</label>
+                <div style="display:flex;gap:8px">
+                  <input class="form-input" id="urlInput" placeholder="https://example.com/product.jpg" style="flex:1">
+                  <button type="button" class="btn btn-ghost" onclick="addUrl()">Add URL</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div>
+          <!-- Pricing & Stock -->
+          <div class="admin-card" style="margin-bottom:16px">
+            <div class="card-header"><div class="card-title">💰 Pricing & Stock</div></div>
+            <div style="padding:20px">
+              <div class="form-group">
+                <label class="form-label">Original Price (₹) *</label>
+                <input type="number" class="form-input" id="pPrice" min="0" placeholder="0" required oninput="calcDiscount()">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Discount Price (₹)</label>
+                <input type="number" class="form-input" id="pDiscountPrice" min="0" placeholder="Leave 0 for no discount" oninput="calcDiscount()">
+                <div class="disc-preview" id="discPreview"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Stock Quantity *</label>
+                <input type="number" class="form-input" id="pStock" min="0" placeholder="0" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Badge</label>
+                <select class="form-input" id="pBadge">
+                  <option value="">None</option>
+                  <option value="NEW">🆕 NEW</option>
+                  <option value="HOT">🔥 HOT</option>
+                  <option value="SALE">🏷️ SALE</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg3);border-radius:6px;border:1px solid var(--border)">
+                <input type="checkbox" id="pFeatured" style="width:16px;height:16px;accent-color:var(--cyan)">
+                <div>
+                  <label for="pFeatured" style="font-family:var(--font-ui);font-size:0.875rem;font-weight:700;cursor:pointer">⭐ Featured Product</label>
+                  <div style="font-family:var(--font-ui);font-size:0.72rem;color:var(--text3)">Show on homepage hero section</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live preview -->
+          <div class="admin-card" style="margin-bottom:16px">
+            <div class="card-header"><div class="card-title">👁 Live Preview</div></div>
+            <div id="livePreview" style="padding:16px;text-align:center;color:var(--text3);font-family:var(--font-ui);font-size:0.85rem">
+              Fill in the form to preview
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="submitBtn" style="margin-bottom:10px">
+            🚀 Add Product
+          </button>
+          <button type="reset" class="btn btn-ghost btn-full" onclick="resetAll()">Reset Form</button>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+
+<div id="adminToasts"></div>
+<script src="admin.js"></script>
+<script>
+  if (!requireAdmin()) throw new Error('stop');
+
+  let fileImages = [];
+  let urlImages  = [];
+
+  // Drag & drop
+  const zone = document.getElementById('dropZone');
+  zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    fileImages = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')).slice(0, 5);
+    renderPreviews();
+  });
+
+  function handleFiles(input) {
+    fileImages = Array.from(input.files).slice(0, 5);
+    renderPreviews();
+  }
+
+  function addUrl() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) return Toast.error('Please enter a URL');
+    if (fileImages.length + urlImages.length >= 5) return Toast.info('Maximum 5 images allowed');
+    urlImages.push(url);
+    document.getElementById('urlInput').value = '';
+    renderPreviews();
+  }
+
+  function renderPreviews() {
+    const container = document.getElementById('imagePreviews');
+    const fileThumb = fileImages.map((f, i) => {
+      const url = URL.createObjectURL(f);
+      return `<div class="preview-thumb"><img src="${url}"><button class="rm" onclick="removeFile(${i})">✕</button></div>`;
+    }).join('');
+    const urlThumb = urlImages.map((url, i) => `
+      <div class="preview-thumb">
+        <img src="${url}" onerror="this.src='https://picsum.photos/80/80'">
+        <button class="rm" onclick="removeUrl(${i})">✕</button>
+      </div>`).join('');
+    container.innerHTML = fileThumb + urlThumb;
+    updatePreview();
+  }
+
+  function removeFile(i) { fileImages.splice(i,1); renderPreviews(); }
+  function removeUrl(i)  { urlImages.splice(i,1);  renderPreviews(); }
+
+  function calcDiscount() {
+    const price = Number(document.getElementById('pPrice').value);
+    const disc  = Number(document.getElementById('pDiscountPrice').value);
+    const el    = document.getElementById('discPreview');
+    if (price > 0 && disc > 0 && disc < price) {
+      const pct = Math.round(((price - disc) / price) * 100);
+      el.style.color = 'var(--green)';
+      el.textContent = `✓ ${pct}% discount applied — customers save ${fmt(price - disc)}`;
+    } else if (disc >= price && disc > 0) {
+      el.style.color = 'var(--red)';
+      el.textContent = '⚠ Discount price must be less than original price';
+    } else {
+      el.textContent = '';
+    }
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const name  = document.getElementById('pName').value || 'Product Name';
+    const price = document.getElementById('pPrice').value || '0';
+    const disc  = document.getElementById('pDiscountPrice').value;
+    const cat   = document.getElementById('pCategory').value || 'Category';
+    const effectivePrice = (disc > 0 && Number(disc) < Number(price)) ? disc : price;
+    const imgSrc = fileImages.length > 0 ? URL.createObjectURL(fileImages[0])
+                 : urlImages.length > 0  ? urlImages[0]
+                 : null;
+
+    document.getElementById('livePreview').innerHTML = `
+      ${imgSrc ? `<img src="${imgSrc}" style="width:100%;height:140px;object-fit:cover;border-radius:6px;margin-bottom:12px;filter:saturate(0.8)" onerror="this.style.display='none'">` : `<div style="width:100%;height:100px;background:var(--bg3);border-radius:6px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:32px">📦</div>`}
+      <div style="text-align:left">
+        <div style="font-family:var(--font-ui);font-size:0.68rem;color:var(--cyan);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">${cat}</div>
+        <div style="font-family:var(--font-ui);font-weight:700;font-size:0.9rem;margin-bottom:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${name}</div>
+        <div style="font-family:var(--font-d);font-size:1.2rem;font-weight:800">${fmt(effectivePrice)}</div>
+        ${disc && Number(disc) < Number(price) ? `<div style="font-size:0.72rem;color:var(--text3);text-decoration:line-through">${fmt(price)}</div>` : ''}
+      </div>`;
+  }
+
+  async function submitProduct(e) {
+    e.preventDefault();
+    if (!document.getElementById('pCategory').value) { Toast.error('Please select a category'); return; }
+    const price = Number(document.getElementById('pPrice').value);
+    const disc  = Number(document.getElementById('pDiscountPrice').value);
+    if (disc > 0 && disc >= price) { Toast.error('Discount price must be less than original price'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = '🚀 Adding product…';
+
+    const fd = new FormData();
+    fd.append('name',          document.getElementById('pName').value.trim());
+    fd.append('description',   document.getElementById('pDesc').value.trim());
+    fd.append('price',         price);
+    fd.append('discountPrice', disc || 0);
+    fd.append('category',      document.getElementById('pCategory').value);
+    fd.append('brand',         document.getElementById('pBrand').value.trim());
+    fd.append('stock',         document.getElementById('pStock').value);
+    fd.append('badge',         document.getElementById('pBadge').value);
+    fd.append('featured',      document.getElementById('pFeatured').checked);
+
+    const tags = document.getElementById('pTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+    tags.forEach(t => fd.append('tags[]', t));
+
+    fileImages.forEach(f => fd.append('images', f));
+    if (urlImages.length > 0 && fileImages.length === 0) {
+      fd.append('images[0][url]',       urlImages[0]);
+      fd.append('images[0][public_id]', 'url_image');
+    }
+
+    try {
+      const data = await AdminAPI.createProduct(fd);
+      if (!data.success) throw new Error(data.message);
+      Toast.success('Product added successfully! 🎮');
+      setTimeout(() => window.location.href = 'products.html', 1200);
+    } catch(err) {
+      Toast.error(err.message || 'Failed to add product');
+      btn.disabled = false; btn.textContent = '🚀 Add Product';
+    }
+  }
+
+  function resetAll() {
+    fileImages = []; urlImages = [];
+    document.getElementById('imagePreviews').innerHTML = '';
+    document.getElementById('livePreview').innerHTML = 'Fill in the form to preview';
+    document.getElementById('discPreview').textContent = '';
+  }
+
+  function logout() {
+    localStorage.removeItem('nexus_admin_token');
+    localStorage.removeItem('nexus_admin_user');
+    window.location.href = 'login.html';
+  }
+</script>
+</body>
+</html>

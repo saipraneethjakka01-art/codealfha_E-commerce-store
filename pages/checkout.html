@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — NEXUS Gaming</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .checkout-layout { display:grid; grid-template-columns:1fr 360px; gap:28px; padding:40px 0 80px; align-items:start; }
+    .checkout-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius2); padding:28px; margin-bottom:20px; }
+    .checkout-card::before { content:''; display:block; height:2px; background:linear-gradient(90deg,var(--cyan),var(--purple)); margin:-28px -28px 24px; border-radius:var(--radius2) var(--radius2) 0 0; }
+    .step-hd { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+    .step-num { width:30px; height:30px; border-radius:50%; background:var(--cyan); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:0.8rem; font-weight:700; color:#000; flex-shrink:0; }
+    .step-title { font-family:var(--font-display); font-size:1rem; font-weight:700; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .form-group { }
+    .form-label { display:block; font-family:var(--font-ui); font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text2); margin-bottom:7px; }
+    .form-input { width:100%; padding:11px 14px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius); color:var(--text); font-family:var(--font-ui); font-size:0.875rem; outline:none; transition:border-color 0.2s; }
+    .form-input:focus { border-color:var(--cyan); }
+    .span-full { grid-column:1/-1; }
+    .pay-option { display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--border); border-radius:var(--radius2); cursor:pointer; transition:all 0.2s; margin-bottom:10px; }
+    .pay-option:hover { border-color:rgba(0,245,255,0.3); }
+    .pay-option.selected { border-color:var(--cyan); background:rgba(0,245,255,0.05); }
+    .pay-option input[type="radio"] { accent-color:var(--cyan); width:16px; height:16px; flex-shrink:0; }
+    .pay-label { font-family:var(--font-ui); font-weight:700; font-size:0.9rem; }
+    .pay-sub { font-family:var(--font-ui); font-size:0.75rem; color:var(--text3); }
+    .order-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+    .order-item:last-child { border-bottom:none; }
+    .sumrow { display:flex; justify-content:space-between; padding:9px 0; font-family:var(--font-ui); font-size:0.875rem; color:var(--text2); }
+    .sumrow.total { font-family:var(--font-display); font-size:1.2rem; font-weight:700; color:var(--text); border-top:1px solid var(--border); margin-top:8px; padding-top:14px; }
+    @media(max-width:900px){ .checkout-layout{grid-template-columns:1fr;} .form-grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div class="announce-bar">🎮 Free Delivery above <strong>₹10,000</strong></div>
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="../index.html" class="nav-logo">NEXUS<span>GG</span></a>
+    <div class="nav-actions" style="margin-left:auto">
+      <button class="nav-icon-btn" onclick="location.href='cart.html'" style="position:relative">🛒<span class="cart-count" style="display:none">0</span></button>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:calc(var(--nav-h)+44px)">
+  <div class="container">
+    <div style="display:flex;align-items:center;gap:16px;padding:28px 0 8px">
+      <a href="cart.html" class="btn btn-ghost btn-sm">← Back to Cart</a>
+      <h1 style="font-family:var(--font-display);font-size:1.6rem;font-weight:800">Checkout</h1>
+    </div>
+
+    <div class="checkout-layout">
+      <!-- Left -->
+      <div>
+        <!-- Step 1: Shipping -->
+        <div class="checkout-card">
+          <div class="step-hd">
+            <div class="step-num">1</div>
+            <div class="step-title">Shipping Address</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group span-full">
+              <label class="form-label">Full Name</label>
+              <input class="form-input" id="sName" placeholder="John Doe" required>
+            </div>
+            <div class="form-group span-full">
+              <label class="form-label">Street Address</label>
+              <input class="form-input" id="sAddr" placeholder="123 Gaming Street, Apt 4B" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City</label>
+              <input class="form-input" id="sCity" placeholder="Mumbai" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">State</label>
+              <input class="form-input" id="sState" placeholder="Maharashtra" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">PIN Code</label>
+              <input class="form-input" id="sPin" placeholder="400001" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input class="form-input" id="sPhone" placeholder="9876543210" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Payment -->
+        <div class="checkout-card">
+          <div class="step-hd">
+            <div class="step-num">2</div>
+            <div class="step-title">Payment Method</div>
+          </div>
+          <div class="pay-option selected" onclick="selectPay('COD',this)">
+            <input type="radio" name="pay" value="COD" checked>
+            <div><div class="pay-label">💵 Cash on Delivery</div><div class="pay-sub">Pay when your order arrives</div></div>
+          </div>
+          <div class="pay-option" onclick="selectPay('UPI',this)">
+            <input type="radio" name="pay" value="UPI">
+            <div><div class="pay-label">📱 UPI Payment</div><div class="pay-sub">Google Pay, PhonePe, Paytm</div></div>
+          </div>
+          <div class="pay-option" onclick="selectPay('Card',this)">
+            <input type="radio" name="pay" value="Card">
+            <div><div class="pay-label">💳 Credit / Debit Card</div><div class="pay-sub">Visa, Mastercard, RuPay</div></div>
+          </div>
+          <div class="pay-option" onclick="selectPay('EMI',this)">
+            <input type="radio" name="pay" value="EMI">
+            <div><div class="pay-label">🏦 No-Cost EMI</div><div class="pay-sub">0% interest on 3/6/12 months</div></div>
+          </div>
+        </div>
+
+        <!-- Step 3: Notes -->
+        <div class="checkout-card">
+          <div class="step-hd">
+            <div class="step-num">3</div>
+            <div class="step-title">Order Notes (Optional)</div>
+          </div>
+          <textarea class="form-input" id="notes" rows="3" placeholder="Special delivery instructions or gaming setup notes…"></textarea>
+        </div>
+      </div>
+
+      <!-- Right: Summary -->
+      <div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:26px;position:sticky;top:calc(var(--nav-h)+60px)">
+          <div style="height:3px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--red));margin:-26px -26px 20px;border-radius:var(--radius2) var(--radius2) 0 0"></div>
+          <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:18px">Order Items</h3>
+          <div id="orderItems"></div>
+          <div style="margin-top:16px">
+            <div class="sumrow"><span>Subtotal</span><span id="coSub">₹0</span></div>
+            <div class="sumrow"><span>Shipping</span><span id="coShip" style="color:var(--green);font-weight:700">FREE</span></div>
+            <div class="sumrow"><span>GST (18%)</span><span id="coTax">₹0</span></div>
+            <div class="sumrow total"><span>Total</span><span id="coTotal">₹0</span></div>
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" style="margin-top:20px" onclick="placeOrder()" id="placeBtn">
+            🚀 Place Order
+          </button>
+          <p style="text-align:center;font-size:0.7rem;color:var(--text3);margin-top:10px;font-family:var(--font-ui)">
+            🔒 Secured by 256-bit SSL encryption
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div id="successModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);z-index:5000;display:none;align-items:center;justify-content:center;padding:24px">
+  <div style="background:var(--bg2);border:1px solid rgba(0,245,255,0.3);border-radius:var(--radius2);padding:40px;max-width:440px;width:100%;text-align:center;box-shadow:0 0 60px rgba(0,245,255,0.15)">
+    <div style="font-size:60px;margin-bottom:16px">🎮</div>
+    <div style="height:3px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--red));margin:-40px -40px 32px;border-radius:var(--radius2) var(--radius2) 0 0"></div>
+    <h2 style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;margin-bottom:8px">Order Confirmed!</h2>
+    <p style="color:var(--text2);font-family:var(--font-ui);margin-bottom:6px">Your gaming gear is on its way!</p>
+    <p style="font-family:var(--font-ui);font-size:0.8rem;color:var(--text3);margin-bottom:24px">Order ID: <strong id="ordId" style="color:var(--cyan)"></strong></p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <a href="orders.html" class="btn btn-primary">Track Order</a>
+      <a href="products.html" class="btn btn-outline">Shop More</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  let payMethod = 'COD';
+
+  function selectPay(method, el) {
+    payMethod = method;
+    document.querySelectorAll('.pay-option').forEach(o => { o.classList.remove('selected'); o.querySelector('input').checked=false; });
+    el.classList.add('selected');
+    el.querySelector('input').checked = true;
+  }
+
+  function fmt(n) { return '₹'+Number(n).toLocaleString('en-IN'); }
+
+  function loadSummary() {
+    const items = Cart.items;
+    if (!items.length) { window.location.href='cart.html'; return; }
+
+    document.getElementById('orderItems').innerHTML = items.map(i => `
+      <div class="order-item">
+        <img src="${i.image}" alt="" style="width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--bg3);filter:saturate(0.8)" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=100&q=80'">
+        <div style="flex:1;min-width:0">
+          <div style="font-family:var(--font-ui);font-size:0.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i.name}</div>
+          <div style="font-size:0.7rem;color:var(--text3);font-family:var(--font-ui)">Qty: ${i.qty}</div>
+        </div>
+        <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:700;flex-shrink:0">${fmt(i.price*i.qty)}</div>
+      </div>`).join('');
+
+    const sub  = Cart.total();
+    const ship = sub >= 10000 ? 0 : 199;
+    const tax  = Math.round(sub * 0.18 * 100) / 100;
+    const tot  = sub + ship + tax;
+
+    document.getElementById('coSub').textContent   = fmt(sub);
+    document.getElementById('coShip').textContent  = ship===0 ? 'FREE' : fmt(ship);
+    document.getElementById('coShip').style.color  = ship===0 ? 'var(--green)' : 'var(--text)';
+    document.getElementById('coTax').textContent   = fmt(tax);
+    document.getElementById('coTotal').textContent = fmt(tot);
+  }
+
+  function placeOrder() {
+    const fields = [{id:'sName',l:'Full name'},{id:'sAddr',l:'Address'},{id:'sCity',l:'City'},{id:'sState',l:'State'},{id:'sPin',l:'PIN code'},{id:'sPhone',l:'Phone'}];
+    for (const f of fields) {
+      if (!document.getElementById(f.id).value.trim()) {
+        Toast.show(`Please enter your ${f.l}`, 'error');
+        document.getElementById(f.id).focus();
+        return;
+      }
+    }
+    const btn = document.getElementById('placeBtn');
+    btn.disabled=true; btn.textContent='Placing order…';
+
+    setTimeout(() => {
+      const ordId = 'NX' + Date.now().toString(36).toUpperCase().slice(-8);
+      document.getElementById('ordId').textContent = ordId;
+      // Save to orders
+      const orders = JSON.parse(localStorage.getItem('nexus_orders')||'[]');
+      orders.unshift({
+        id: ordId, date: new Date().toISOString(),
+        items: Cart.items, total: Cart.total(),
+        address: document.getElementById('sAddr').value,
+        city: document.getElementById('sCity').value,
+        status:'Processing', payMethod
+      });
+      localStorage.setItem('nexus_orders', JSON.stringify(orders));
+      Cart.items=[]; Cart.save();
+      document.getElementById('successModal').style.display='flex';
+    }, 1200);
+  }
+
+  loadSummary();
+</script>
+</body>
+</html>

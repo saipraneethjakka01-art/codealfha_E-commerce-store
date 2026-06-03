@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders — NEXUS Gaming</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .order-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius2); padding:24px; margin-bottom:14px; transition:border-color 0.2s; }
+    .order-card:hover { border-color:rgba(0,245,255,0.2); }
+    .order-card::before { content:''; display:block; height:2px; background:linear-gradient(90deg,var(--cyan),var(--purple)); margin:-24px -24px 20px; border-radius:var(--radius2) var(--radius2) 0 0; }
+    .status-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 12px; border-radius:100px; font-family:var(--font-ui); font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; }
+    .status-pill::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+    .st-processing { background:rgba(59,130,246,0.12); color:#60a5fa; }
+    .st-shipped { background:rgba(180,0,255,0.12); color:#c084fc; }
+    .st-delivered { background:rgba(0,245,255,0.1); color:var(--cyan); }
+    .st-cancelled { background:rgba(255,0,60,0.1); color:var(--red); }
+    .track-bar { display:flex; position:relative; margin:20px 0; }
+    .track-step { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; position:relative; }
+    .track-dot { width:22px; height:22px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; z-index:1; transition:all 0.3s; background:var(--bg); }
+    .track-dot.done { background:var(--cyan); border-color:var(--cyan); color:#000; box-shadow:0 0 12px rgba(0,245,255,0.4); }
+    .track-label { font-family:var(--font-ui); font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text3); text-align:center; }
+    .track-label.done { color:var(--cyan); }
+    .track-line { position:absolute; top:11px; left:calc(50% + 11px); right:calc(-50% + 11px); height:2px; background:var(--border); transition:all 0.3s; }
+    .track-line.done { background:var(--cyan); box-shadow:0 0 6px rgba(0,245,255,0.3); }
+  </style>
+</head>
+<body>
+<div class="announce-bar">🎮 Free Delivery above <strong>₹10,000</strong> &nbsp;·&nbsp; Code: <span>NEXUS15</span></div>
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="../index.html" class="nav-logo">NEXUS<span>GG</span></a>
+    <div class="nav-links">
+      <a href="../index.html"              class="nav-link">Home</a>
+      <a href="products.html"             class="nav-link">Shop</a>
+      <a href="products.html?cat=laptops" class="nav-link">Laptops</a>
+    </div>
+    <div class="nav-search"><span class="nav-search-icon">⌕</span><input id="navSearch" type="search" placeholder="Search…"></div>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" onclick="location.href='wishlist.html'">♡</button>
+      <button class="nav-icon-btn" onclick="location.href='cart.html'" style="position:relative">🛒<span class="cart-count" style="display:none">0</span></button>
+      <a href="login.html" class="btn-nav-cta">Sign In</a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:calc(var(--nav-h)+44px)">
+  <div class="container" style="padding-bottom:80px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:32px 0 24px;flex-wrap:wrap;gap:16px">
+      <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800">My Orders</h1>
+      <a href="products.html" class="btn btn-outline">Shop More →</a>
+    </div>
+
+    <div id="emptyOrders" style="text-align:center;padding:80px 0;display:none">
+      <div style="font-size:72px;margin-bottom:16px">📦</div>
+      <h2 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:8px">No Orders Yet</h2>
+      <p style="color:var(--text2);margin-bottom:28px">Start shopping and your orders will appear here</p>
+      <a href="products.html" class="btn btn-primary btn-lg">Browse Products →</a>
+    </div>
+
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  function fmt(n) { return '₹'+Number(n).toLocaleString('en-IN'); }
+  function fmtDate(d) { return new Date(d).toLocaleDateString('en-IN',{year:'numeric',month:'short',day:'numeric'}); }
+
+  const statusSteps = ['Pending','Processing','Shipped','Delivered'];
+
+  function getStepIdx(status) { return statusSteps.indexOf(status); }
+
+  function renderOrders() {
+    const orders = JSON.parse(localStorage.getItem('nexus_orders')||'[]');
+    const empty = document.getElementById('emptyOrders');
+    const list  = document.getElementById('ordersList');
+
+    if (!orders.length) { empty.style.display='block'; return; }
+
+    list.innerHTML = orders.map(o => {
+      const stepIdx = getStepIdx(o.status);
+      const isCancelled = o.status === 'Cancelled';
+
+      const steps = statusSteps.map((s, i) => {
+        const isDone = !isCancelled && i <= stepIdx;
+        const hasLine = i < statusSteps.length - 1;
+        return `
+          <div class="track-step">
+            <div class="track-dot ${isDone?'done':''}">${isDone?'✓':i+1}</div>
+            ${hasLine ? `<div class="track-line ${isDone && i < stepIdx ?'done':''}"></div>` : ''}
+            <div class="track-label ${isDone?'done':''}">${s}</div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="order-card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:18px">
+            <div>
+              <div style="font-size:0.7rem;color:var(--text3);font-family:var(--font-ui);margin-bottom:4px">ORDER ID</div>
+              <div style="font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--cyan)">#${o.id}</div>
+            </div>
+            <div>
+              <div style="font-size:0.7rem;color:var(--text3);font-family:var(--font-ui);margin-bottom:4px">DATE</div>
+              <div style="font-family:var(--font-ui);font-size:0.875rem;font-weight:600">${fmtDate(o.date)}</div>
+            </div>
+            <div>
+              <div style="font-size:0.7rem;color:var(--text3);font-family:var(--font-ui);margin-bottom:4px">TOTAL</div>
+              <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700">${fmt(o.total)}</div>
+            </div>
+            <div>
+              <div style="font-size:0.7rem;color:var(--text3);font-family:var(--font-ui);margin-bottom:4px">STATUS</div>
+              <span class="status-pill ${isCancelled?'st-cancelled':stepIdx>=3?'st-delivered':stepIdx>=2?'st-shipped':'st-processing'}">${o.status||'Processing'}</span>
+            </div>
+          </div>
+
+          <!-- Item thumbnails -->
+          <div style="display:flex;gap:8px;margin-bottom:18px;overflow-x:auto">
+            ${(o.items||[]).map(item => `
+              <div style="flex-shrink:0;text-align:center">
+                <img src="${item.image}" alt="${item.name}" style="width:56px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--border);filter:saturate(0.8)"
+                  onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=100&q=80'">
+                <div style="font-size:10px;color:var(--text3);margin-top:4px;font-family:var(--font-ui);max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">×${item.qty}</div>
+              </div>`).join('')}
+          </div>
+
+          <!-- Progress bar -->
+          ${!isCancelled ? `<div class="track-bar">${steps}</div>` : `<div style="padding:12px;background:rgba(255,0,60,0.06);border:1px solid rgba(255,0,60,0.15);border-radius:var(--radius);font-family:var(--font-ui);font-size:0.8rem;color:var(--red);text-align:center">❌ Order Cancelled</div>`}
+
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            ${['Pending','Processing'].includes(o.status) ? `<button onclick="cancelOrder('${o.id}')" class="btn btn-sm" style="border:1px solid rgba(255,0,60,0.3);color:var(--red);border-radius:var(--radius);padding:8px 14px;font-family:var(--font-ui)">Cancel Order</button>` : ''}
+            <a href="products.html" class="btn btn-ghost btn-sm">Buy Again</a>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function cancelOrder(id) {
+    if (!confirm('Cancel this order?')) return;
+    const orders = JSON.parse(localStorage.getItem('nexus_orders')||'[]');
+    const idx = orders.findIndex(o => o.id===id);
+    if (idx>-1) { orders[idx].status='Cancelled'; localStorage.setItem('nexus_orders',JSON.stringify(orders)); }
+    Toast.show('Order cancelled', 'info');
+    renderOrders();
+  }
+
+  renderOrders();
+</script>
+</body>
+</html>

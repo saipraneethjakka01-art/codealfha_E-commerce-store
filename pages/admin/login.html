@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — NEXUS Gaming</title>
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; background:var(--bg); position:relative; overflow:hidden; }
+    body::before { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(0,245,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.03) 1px,transparent 1px); background-size:50px 50px; pointer-events:none; }
+    .glow1 { position:absolute; width:500px; height:500px; background:radial-gradient(circle,rgba(0,245,255,0.08),transparent 70%); top:-100px; left:-100px; pointer-events:none; }
+    .glow2 { position:absolute; width:400px; height:400px; background:radial-gradient(circle,rgba(180,0,255,0.06),transparent 70%); bottom:-100px; right:-100px; pointer-events:none; }
+    .login-box { width:100%; max-width:420px; position:relative; z-index:1; }
+    .login-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:36px; position:relative; overflow:hidden; }
+    .login-card::before { content:''; display:block; height:3px; background:linear-gradient(90deg,var(--cyan),var(--purple),var(--red)); position:absolute; top:0; left:0; right:0; }
+    .login-logo { font-family:var(--font-d); font-size:1.6rem; font-weight:900; letter-spacing:0.1em; text-align:center; margin-bottom:6px; }
+    .login-logo span { color:var(--cyan); text-shadow:0 0 20px var(--cyan); }
+    .login-badge { text-align:center; margin-bottom:28px; }
+    .login-badge span { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; background:rgba(255,0,60,0.1); border:1px solid rgba(255,0,60,0.25); border-radius:100px; font-family:var(--font-ui); font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--red); }
+    .login-title { font-family:var(--font-d); font-size:1.2rem; font-weight:700; margin-bottom:4px; }
+    .login-sub { font-family:var(--font-ui); font-size:0.85rem; color:var(--text2); margin-bottom:28px; }
+    .err-box { padding:10px 14px; background:rgba(255,0,60,0.08); border:1px solid rgba(255,0,60,0.2); border-radius:6px; font-family:var(--font-ui); font-size:0.8rem; color:var(--red); margin-bottom:16px; }
+    .demo-hint { margin-top:20px; padding:14px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; }
+    .demo-hint p { font-family:var(--font-ui); font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text3); margin-bottom:10px; }
+    .demo-row { display:flex; justify-content:space-between; font-family:var(--font-ui); font-size:0.8rem; color:var(--text2); margin-bottom:4px; }
+    .demo-row span:last-child { color:var(--cyan); font-weight:700; cursor:pointer; }
+    .demo-row span:last-child:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+<div class="glow1"></div>
+<div class="glow2"></div>
+<div class="login-box">
+  <div class="login-card">
+    <div class="login-logo">NEXUS<span>GG</span></div>
+    <div class="login-badge"><span>⚡ Admin Control Panel</span></div>
+    <div class="login-title">Welcome Back</div>
+    <p class="login-sub">Sign in to manage your gaming store</p>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="email" placeholder="admin@nexusgg.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div style="position:relative">
+          <input type="password" class="form-input" id="password" placeholder="••••••••" required autocomplete="current-password">
+          <button type="button" onclick="togglePwd()" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px" id="eyeBtn">👁</button>
+        </div>
+      </div>
+      <div id="errBox" class="err-box" style="display:none"></div>
+      <button type="submit" class="btn btn-primary btn-full" id="loginBtn" style="margin-top:4px">
+        ⚡ Sign In to Admin
+      </button>
+    </form>
+
+    <div class="demo-hint">
+      <p>Demo Credentials</p>
+      <div class="demo-row">
+        <span>Email</span>
+        <span onclick="fillDemo()">admin@nexusgg.com</span>
+      </div>
+      <div class="demo-row">
+        <span>Password</span>
+        <span onclick="fillDemo()">admin123</span>
+      </div>
+      <div style="margin-top:10px;font-family:var(--font-ui);font-size:0.72rem;color:var(--text3)">
+        ⚠️ Make sure the backend is running on port 5000 first.
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:16px">
+    <a href="../../index.html" style="font-family:var(--font-ui);font-size:0.8rem;color:var(--text3);transition:color 0.2s" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text3)'">← Back to Store</a>
+  </div>
+</div>
+
+<div id="adminToasts"></div>
+<script src="admin.js"></script>
+<script>
+  // Redirect if already logged in as admin
+  if (getToken() && getUser()?.role === 'admin') window.location.href = 'dashboard.html';
+
+  function togglePwd() {
+    const inp = document.getElementById('password');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    document.getElementById('eyeBtn').textContent = inp.type === 'password' ? '👁' : '🙈';
+  }
+
+  function fillDemo() {
+    document.getElementById('email').value    = 'admin@nexusgg.com';
+    document.getElementById('password').value = 'admin123';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const err = document.getElementById('errBox');
+    err.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Signing in…';
+
+    try {
+      const data = await AdminAPI.login({
+        email:    document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value
+      });
+
+      if (data.user.role !== 'admin') throw new Error('Access denied — admin account required');
+
+      localStorage.setItem('nexus_admin_token', data.token);
+      localStorage.setItem('nexus_admin_user',  JSON.stringify(data.user));
+      Toast.success('Welcome back, ' + data.user.name + '! 🎮');
+      setTimeout(() => window.location.href = 'dashboard.html', 800);
+    } catch(ex) {
+      err.textContent = ex.message;
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = '⚡ Sign In to Admin';
+    }
+  }
+</script>
+</body>
+</html>

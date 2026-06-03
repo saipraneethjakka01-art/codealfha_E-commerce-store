@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — NEXUS Gaming</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .auth-wrap {
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+    }
+    .auth-visual {
+      position:relative;
+      overflow:hidden;
+      background:var(--bg2);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .auth-visual img {
+      position:absolute;
+      inset:0;
+      width:100%;height:100%;
+      object-fit:cover;
+      opacity:0.18;
+      filter:saturate(0.4);
+    }
+    .auth-visual-content {
+      position:relative;
+      z-index:1;
+      text-align:center;
+      padding:40px;
+    }
+    .auth-panel {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:48px;
+      background:var(--bg);
+    }
+    .auth-form-box { width:100%; max-width:420px; }
+    .auth-title {
+      font-family:var(--font-display);
+      font-size:2rem;
+      font-weight:800;
+      margin-bottom:8px;
+    }
+    .auth-subtitle { font-family:var(--font-ui); font-size:0.9rem; color:var(--text2); margin-bottom:36px; }
+
+    .form-group { margin-bottom:18px; }
+    .form-label {
+      display:block;
+      font-family:var(--font-ui);
+      font-size:0.7rem;
+      font-weight:700;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      color:var(--text2);
+      margin-bottom:8px;
+    }
+    .form-input {
+      width:100%;
+      padding:12px 16px;
+      background:var(--bg3);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      color:var(--text);
+      font-size:0.9rem;
+      font-family:var(--font-ui);
+      outline:none;
+      transition:all 0.25s;
+    }
+    .form-input:focus { border-color:var(--cyan); box-shadow:0 0 0 2px rgba(0,245,255,0.1); }
+    .form-input::placeholder { color:var(--text3); }
+
+    .divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:var(--text3); font-size:0.75rem; font-family:var(--font-ui); }
+    .divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    @media(max-width:768px){ .auth-wrap{grid-template-columns:1fr;} .auth-visual{display:none;} }
+  </style>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <!-- Visual side -->
+  <div class="auth-visual">
+    <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80" alt="">
+    <!-- RGB glow -->
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(0,245,255,0.15),transparent 60%)"></div>
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 60%,rgba(180,0,255,0.1),transparent 60%)"></div>
+
+    <div class="auth-visual-content">
+      <a href="../index.html" style="font-family:var(--font-display);font-size:2rem;font-weight:900;letter-spacing:0.1em;color:var(--text)">
+        NEXUS<span style="color:var(--cyan);text-shadow:0 0 20px var(--cyan)">GG</span>
+      </a>
+      <p style="color:var(--text2);font-size:1rem;margin-top:16px;max-width:320px;font-family:var(--font-ui);line-height:1.7">
+        India's #1 destination for premium gaming gear. Trusted by 50,000+ gamers.
+      </p>
+      <div style="display:flex;justify-content:center;gap:32px;margin-top:40px">
+        <div style="text-align:center">
+          <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--text)">500+</div>
+          <div style="font-family:var(--font-ui);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3)">Products</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--text)">50K+</div>
+          <div style="font-family:var(--font-ui);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3)">Gamers</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--text)">4.9★</div>
+          <div style="font-family:var(--font-ui);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3)">Rating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form side -->
+  <div class="auth-panel">
+    <div class="auth-form-box">
+      <a href="../index.html" style="display:inline-block;font-family:var(--font-display);font-size:1.3rem;font-weight:900;letter-spacing:0.1em;margin-bottom:32px">
+        NEXUS<span style="color:var(--cyan)">GG</span>
+      </a>
+
+      <div class="auth-title">Welcome Back</div>
+      <p class="auth-subtitle">Sign in to your NEXUS account to continue</p>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="email" placeholder="gamer@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;justify-content:space-between">
+            Password
+            <a href="#" style="color:var(--cyan);font-size:0.75rem;font-weight:600">Forgot?</a>
+          </label>
+          <div style="position:relative">
+            <input type="password" class="form-input" id="password" placeholder="••••••••" required>
+            <button type="button" onclick="togglePwd()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px" id="eyeBtn">👁</button>
+          </div>
+        </div>
+
+        <div id="loginErr" style="display:none;padding:10px 14px;background:rgba(255,0,60,0.08);border:1px solid rgba(255,0,60,0.2);border-radius:var(--radius);font-family:var(--font-ui);font-size:0.8rem;color:var(--red);margin-bottom:16px"></div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="loginBtn">
+          Sign In ⚡
+        </button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <!-- Demo hint -->
+      <div style="padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);margin-bottom:20px">
+        <p style="font-family:var(--font-ui);font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:10px">Demo Login</p>
+        <button onclick="demo()" class="btn btn-ghost btn-sm btn-full">
+          🎮 Use demo@nexusgg.com / nexus123
+        </button>
+      </div>
+
+      <div style="text-align:center;font-family:var(--font-ui);font-size:0.875rem;color:var(--text2)">
+        Don't have an account?
+        <a href="register.html" style="color:var(--cyan);font-weight:700"> Create one →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  function togglePwd() {
+    const inp = document.getElementById('password');
+    const btn = document.getElementById('eyeBtn');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+  }
+
+  function demo() {
+    document.getElementById('email').value = 'demo@nexusgg.com';
+    document.getElementById('password').value = 'nexus123';
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const err = document.getElementById('loginErr');
+    err.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Signing in…';
+
+    setTimeout(() => {
+      const email = document.getElementById('email').value;
+      const pass  = document.getElementById('password').value;
+      // Simple demo auth
+      if (email === 'demo@nexusgg.com' && pass === 'nexus123') {
+        localStorage.setItem('nexus_user', JSON.stringify({ name:'Demo Gamer', email, role:'user' }));
+        Toast.show('Welcome back, Demo Gamer! 🎮', 'success');
+        setTimeout(() => window.location.href = '../index.html', 1200);
+      } else {
+        err.textContent = 'Invalid email or password. Try the demo account.';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign In ⚡';
+      }
+    }, 800);
+  }
+</script>
+</body>
+</html>

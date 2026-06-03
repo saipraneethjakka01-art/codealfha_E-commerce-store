@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products — NEXUS Admin</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-shell">
+  <header class="admin-topbar">
+    <div class="topbar-logo">NEXUS<span>GG</span></div>
+    <div class="topbar-badge">Admin Panel</div>
+    <div class="topbar-right">
+      <a href="../../index.html" class="topbar-btn" title="View Store">🏠</a>
+      <button class="topbar-btn" onclick="logout()" title="Logout">🚪</button>
+      <div class="topbar-user">
+        <div class="topbar-avatar" id="topbarAvatar">A</div>
+        <span id="topbarUserName">Admin</span>
+      </div>
+    </div>
+  </header>
+
+  <aside class="admin-sidebar">
+    <div class="sidebar-section">Overview</div>
+    <a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span>Dashboard</a>
+    <div class="sidebar-section">Catalog</div>
+    <a href="products.html"    class="sidebar-link active"><span class="sidebar-icon">📦</span>All Products</a>
+    <a href="add-product.html" class="sidebar-link"><span class="sidebar-icon">➕</span>Add Product</a>
+    <div class="sidebar-section">Sales</div>
+    <a href="orders.html"  class="sidebar-link"><span class="sidebar-icon">🛒</span>Orders</a>
+    <div class="sidebar-section">People</div>
+    <a href="users.html"   class="sidebar-link"><span class="sidebar-icon">👥</span>Users</a>
+    <div class="sidebar-bottom">
+      <a href="../../index.html" class="sidebar-link"><span class="sidebar-icon">🏠</span>View Store</a>
+      <button onclick="logout()" class="sidebar-link" style="width:100%;color:var(--red)"><span class="sidebar-icon">🚪</span>Logout</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Products</div>
+        <div class="page-subtitle" id="productCountLabel">Loading…</div>
+      </div>
+      <a href="add-product.html" class="btn btn-primary">+ Add Product</a>
+    </div>
+
+    <!-- Filters -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <span class="search-icon">⌕</span>
+        <input type="search" class="form-input" id="searchInput" placeholder="Search products…" oninput="debounceSearch()">
+      </div>
+      <select class="form-input" id="categoryFilter" style="width:160px" onchange="loadProducts(1)">
+        <option value="">All Categories</option>
+        <option>Laptops</option><option>Desktops</option><option>Monitors</option>
+        <option>Keyboards</option><option>Mice</option><option>Headsets</option>
+        <option>Controllers</option><option>Accessories</option><option>PC Parts</option>
+      </select>
+      <select class="form-input" id="sortFilter" style="width:160px" onchange="loadProducts(1)">
+        <option value="">Newest First</option>
+        <option value="price_asc">Price: Low → High</option>
+        <option value="price_desc">Price: High → Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="admin-card">
+      <div class="table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:52px">Image</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Rating</th>
+              <th>Badge</th>
+              <th>Featured</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productsBody">
+            <tr><td colspan="9" style="text-align:center;padding:48px;color:var(--text3)">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="productPagination"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal-overlay" style="display:none">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <div class="modal-title">✏️ Edit Product</div>
+      <button class="modal-close" onclick="closeEdit()">✕</button>
+    </div>
+    <form id="editForm" onsubmit="saveEdit(event)">
+      <div class="form-grid">
+        <div class="form-group span-full">
+          <label class="form-label">Product Name *</label>
+          <input class="form-input" id="eName" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price (₹) *</label>
+          <input type="number" class="form-input" id="ePrice" min="0" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Discount Price (₹)</label>
+          <input type="number" class="form-input" id="eDiscountPrice" min="0" placeholder="0 = no discount">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stock *</label>
+          <input type="number" class="form-input" id="eStock" min="0" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select class="form-input" id="eCategory" required>
+            <option>Laptops</option><option>Desktops</option><option>Monitors</option>
+            <option>Keyboards</option><option>Mice</option><option>Headsets</option>
+            <option>Controllers</option><option>Accessories</option><option>PC Parts</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brand *</label>
+          <input class="form-input" id="eBrand" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Badge</label>
+          <select class="form-input" id="eBadge">
+            <option value="">None</option>
+            <option value="NEW">NEW</option>
+            <option value="HOT">HOT</option>
+            <option value="SALE">SALE</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end;gap:10px;padding-bottom:2px">
+          <input type="checkbox" id="eFeatured" style="width:16px;height:16px;accent-color:var(--cyan)">
+          <label for="eFeatured" class="form-label" style="margin:0;cursor:pointer">⭐ Featured on homepage</label>
+        </div>
+        <div class="form-group span-full">
+          <label class="form-label">Description *</label>
+          <textarea class="form-input" id="eDesc" rows="3" required></textarea>
+        </div>
+      </div>
+      <input type="hidden" id="eId">
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+        <button type="button" class="btn btn-ghost" onclick="closeEdit()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="adminToasts"></div>
+<script src="admin.js"></script>
+<script>
+  if (!requireAdmin()) throw new Error('stop');
+
+  let currentPage = 1;
+  let searchTimer = null;
+
+  function debounceSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadProducts(1), 400);
+  }
+
+  async function loadProducts(page = 1) {
+    currentPage = page;
+    document.getElementById('productsBody').innerHTML =
+      '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">Loading…</td></tr>';
+
+    try {
+      const params = { page, limit: 20 };
+      const category = document.getElementById('categoryFilter').value;
+      const sort     = document.getElementById('sortFilter').value;
+      const search   = document.getElementById('searchInput').value.trim();
+      if (category) params.category = category;
+      if (sort)     params.sort     = sort;
+      if (search)   params.keyword  = search;
+
+      const data = await AdminAPI.products(params);
+      const { products, pagination } = data;
+
+      document.getElementById('productCountLabel').textContent =
+        `${pagination.total} product${pagination.total !== 1 ? 's' : ''} in catalogue`;
+
+      if (!products.length) {
+        document.getElementById('productsBody').innerHTML =
+          '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">No products found</td></tr>';
+        document.getElementById('productPagination').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('productsBody').innerHTML = products.map(p => {
+        const price = p.discountPrice > 0 ? p.discountPrice : p.price;
+        const stockColor = p.stock === 0 ? 'var(--red)' : p.stock < 5 ? 'var(--orange)' : 'var(--green)';
+        return `
+          <tr>
+            <td>
+              <img src="${p.images?.[0]?.url || 'https://picsum.photos/seed/'+p._id+'/60/60'}"
+                style="width:44px;height:44px;border-radius:6px;object-fit:cover;border:1px solid var(--border);filter:saturate(0.7)"
+                onerror="this.src='https://picsum.photos/seed/${p._id}/60/60'">
+            </td>
+            <td>
+              <div style="font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div>
+              <div style="font-size:0.75rem;color:var(--text3)">${p.brand}</div>
+            </td>
+            <td><span style="font-family:var(--font-ui);font-size:0.8rem;color:var(--text2)">${p.category}</span></td>
+            <td>
+              <div style="font-family:var(--font-d);font-weight:700">${fmt(price)}</div>
+              ${p.discountPrice > 0 ? `<div style="font-size:0.72rem;color:var(--text3);text-decoration:line-through">${fmt(p.price)}</div>` : ''}
+            </td>
+            <td>
+              <span style="font-family:var(--font-d);font-weight:700;color:${stockColor}">${p.stock}</span>
+              <span style="font-size:0.75rem;color:var(--text3)"> units</span>
+            </td>
+            <td>
+              <span style="color:#f59e0b">★</span>
+              <span style="font-weight:700">${(p.ratings||0).toFixed(1)}</span>
+              <span style="font-size:0.75rem;color:var(--text3)">(${p.numReviews||0})</span>
+            </td>
+            <td>${p.badge ? `<span class="badge" style="background:${p.badge==='HOT'?'rgba(255,107,0,0.12)':p.badge==='NEW'?'rgba(0,245,255,0.08)':'rgba(255,0,60,0.1)'};color:${p.badge==='HOT'?'var(--orange)':p.badge==='NEW'?'var(--cyan)':'var(--red)'}">${p.badge}</span>` : '<span style="color:var(--text3);font-size:0.8rem">—</span>'}</td>
+            <td>${p.featured ? '<span style="color:var(--yellow)">⭐ Yes</span>' : '<span style="color:var(--text3)">—</span>'}</td>
+            <td>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-ghost btn-sm" onclick="openEdit('${p._id}')" title="Edit">✏️</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p._id}','${p.name.replace(/'/g,"\\'")}')" title="Delete">🗑</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      renderPagination('productPagination', pagination.page, pagination.pages, 'loadProducts');
+    } catch(err) {
+      Toast.error('Failed to load products: ' + err.message);
+      document.getElementById('productsBody').innerHTML =
+        `<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--red)">${err.message}</td></tr>`;
+    }
+  }
+
+  // ── Edit ──────────────────────────────────────────────────────
+  async function openEdit(id) {
+    document.getElementById('editModal').style.display = 'flex';
+    document.getElementById('saveEditBtn').textContent = 'Loading…';
+    try {
+      const data = await AdminAPI.product(id);
+      const p = data.product;
+      document.getElementById('eId').value            = p._id;
+      document.getElementById('eName').value          = p.name;
+      document.getElementById('ePrice').value         = p.price;
+      document.getElementById('eDiscountPrice').value = p.discountPrice || '';
+      document.getElementById('eStock').value         = p.stock;
+      document.getElementById('eCategory').value      = p.category;
+      document.getElementById('eBrand').value         = p.brand;
+      document.getElementById('eBadge').value         = p.badge || '';
+      document.getElementById('eFeatured').checked    = p.featured || false;
+      document.getElementById('eDesc').value          = p.description;
+      document.getElementById('saveEditBtn').textContent = 'Save Changes';
+    } catch(err) { Toast.error(err.message); closeEdit(); }
+  }
+
+  async function saveEdit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('saveEditBtn');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    const id = document.getElementById('eId').value;
+    const fd = new FormData();
+    fd.append('name',          document.getElementById('eName').value);
+    fd.append('price',         document.getElementById('ePrice').value);
+    fd.append('discountPrice', document.getElementById('eDiscountPrice').value || 0);
+    fd.append('stock',         document.getElementById('eStock').value);
+    fd.append('category',      document.getElementById('eCategory').value);
+    fd.append('brand',         document.getElementById('eBrand').value);
+    fd.append('badge',         document.getElementById('eBadge').value);
+    fd.append('featured',      document.getElementById('eFeatured').checked);
+    fd.append('description',   document.getElementById('eDesc').value);
+    try {
+      const data = await AdminAPI.updateProduct(id, fd);
+      if (!data.success) throw new Error(data.message);
+      Toast.success('Product updated successfully!');
+      closeEdit();
+      loadProducts(currentPage);
+    } catch(err) { Toast.error(err.message); }
+    finally { btn.disabled=false; btn.textContent='Save Changes'; }
+  }
+
+  function closeEdit() { document.getElementById('editModal').style.display='none'; }
+
+  // ── Delete ────────────────────────────────────────────────────
+  function deleteProduct(id, name) {
+    confirmAction(`Permanently delete "<strong>${name}</strong>"? This cannot be undone.`, async () => {
+      try {
+        await AdminAPI.deleteProduct(id);
+        Toast.success('Product deleted');
+        loadProducts(currentPage);
+      } catch(err) { Toast.error(err.message); }
+    });
+  }
+
+  document.getElementById('editModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeEdit();
+  });
+
+  function logout() {
+    localStorage.removeItem('nexus_admin_token');
+    localStorage.removeItem('nexus_admin_user');
+    window.location.href = 'login.html';
+  }
+
+  loadProducts();
+</script>
+</body>
+</html>
